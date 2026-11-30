@@ -28,7 +28,7 @@ export default function TicketsPage({ mode }: { mode: 'mine' | 'assigned' }) {
   const views = asg ? ASSIGNED_VIEWS : me?.views ?? [['mine', 'Raised by me']];
   const hdTabs = ['ALL', ...(asg ? (me?.workHelpdesks ?? []) : (me?.helpdesks ?? []))];
   const upd = (p: Partial<TicketFilters>) => set((s) => ({ [key]: { ...s[key], page: 1, ...p } }) as never);
-  const switchView = (view: string) => upd(view === 'mine' || view === 'following'
+  const switchView = (view: string) => upd(view === 'mine'
     ? { view, pri: '', sort: f.sort.k === 'pri' ? { k: 'updated', d: -1 } : f.sort }
     : { view });
   useEffect(() => {

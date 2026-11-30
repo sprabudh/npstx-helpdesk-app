@@ -209,9 +209,10 @@ describe('people, reopen, views and FAQ editing', () => {
     expect(reopenInfo({ ...SF, status: 'Closed', closedAt: new Date(now), closed: true, categoryName: 'Data' }, now).short).toBe('Raise a new case');
   });
   it('scope views per role', () => {
-    expect(viewsFor(principal('u1')).map((v) => v[0])).toEqual(['mine', 'following']);
-    expect(viewsFor(principal('u20')).map((v) => v[0])).toEqual(expect.arrayContaining(['mine', 'following', 'assigned', 'all']));
-    expect(viewsFor(principal('u6')).map((v) => v[0])).toEqual(['mine', 'following', 'approvals']);
+    expect(viewsFor(principal('u1')).map((v) => v[0])).toEqual(['mine']);
+    expect(viewsFor(principal('u20')).map((v) => v[0])).toEqual(expect.arrayContaining(['mine', 'assigned', 'all']));
+    expect(viewsFor(principal('u20')).map((v) => v[0])).not.toContain('following');
+    expect(viewsFor(principal('u6')).map((v) => v[0])).toEqual(['mine', 'approvals']);
     expect(viewsFor(principal('u26')).map((v) => v[1])).toContain('All tickets (read-only)');
     for (const id of ['u3', 'u4', 'u8', 'u21', 'u24', 'u5']) {
       expect(isWorker(principal(id))).toBe(true);

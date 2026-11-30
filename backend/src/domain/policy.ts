@@ -164,7 +164,7 @@ export function reopenInfo(t: TicketCtx & { closed: boolean; categoryName: strin
 
 /** Views offered in the My Tickets scope switch. */
 export function viewsFor(u: Principal): [string, string][] {
-  const v: [string, string][] = [['mine', 'Raised by me'], ['following', "Following / CC'd"]];
+  const v: [string, string][] = [['mine', 'Raised by me']];
   const add = (k: string, l: string) => {
     if (!v.some((x) => x[0] === k)) v.push([k, l]);
   };

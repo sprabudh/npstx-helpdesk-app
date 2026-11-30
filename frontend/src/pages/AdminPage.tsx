@@ -4,7 +4,7 @@ import { useAdmin, useAdminAction, useConfig, useMe, usePerformance } from '../a
 import { Avatar, Denied, HdBadge, PriFlag, Skeleton } from '../components/common/bits';
 import { PerfReport } from '../components/perf/PerfReport';
 import { isRequired } from '../lib/cond';
-import { fdt, fmtH, HDL } from '../lib/format';
+import { fdt, fmtH, HDL, REOPEN_DAYS } from '../lib/format';
 import { Icon } from '../lib/icons';
 import { useUi } from '../store/ui';
 
@@ -61,7 +61,7 @@ function Categories({ adm, leadHd }: { adm: Adm; leadHd: boolean }) {
       </div>
       <div className="tbl-wrap">
         <table className="t">
-          <thead><tr><th>Category</th><th>Sub-categories</th>{a.hd === 'LND' && <th>Type</th>}<th>Default priority</th><th>{ownerL}</th>{leadHd && <><th>Confidential</th><th>Reopen</th></>}<th data-tip="When on, the requester's manager approves first and the SLA starts at approval.">Manager approval</th><th>Open</th><th>Active</th><th></th></tr></thead>
+          <thead><tr><th>Category</th><th>Sub-categories</th>{a.hd === 'LND' && <th>Type</th>}<th>Default priority</th><th>{ownerL}</th>{leadHd && <th>Confidential</th>}<th>Reopen</th><th data-tip="When on, the requester's manager approves first and the SLA starts at approval.">Manager approval</th><th>Open</th><th>Active</th><th></th></tr></thead>
           <tbody>
             {cats.map((c: any) => {
               const owner = c.leadId || c.ownerId;
@@ -72,12 +72,10 @@ function Categories({ adm, leadHd }: { adm: Adm; leadHd: boolean }) {
                   {a.hd === 'LND' && <td className="nowrap">{c.requestType === 'course' ? 'Course request' : 'Portal problem'}</td>}
                   <td><PriFlag p={c.defaultPriority || 'Medium'} /></td>
                   <td className="nowrap">{owner ? <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><Avatar name={name(owner)} queue={!!adm.queues.find((q: any) => q.id === owner)} sm />{name(owner)}</span> : '—'}</td>
-                  {leadHd && (
-                    <>
-                      <td>{c.confidential ? <span className="lock"><Icon n="lock" s={12} />Yes{c.restricted ? ' · restricted' : ''}</span> : <span className="muted">No</span>}</td>
-                      <td className="nowrap">{c.reopenAllowed !== false ? '30 days' : <span className="muted">Off</span>}</td>
-                    </>
-                  )}
+                  {leadHd && <td>{c.confidential ? <span className="lock"><Icon n="lock" s={12} />Yes{c.restricted ? ' · restricted' : ''}</span> : <span className="muted">No</span>}</td>}
+                  <td className="nowrap" data-tip={a.hd === 'SF' ? 'Salesforce cases reopen in Salesforce; this app does not reopen SF tickets.' : undefined}>
+                    {a.hd === 'SF' ? <span className="muted">N/A · Salesforce</span> : c.reopenAllowed !== false ? `${REOPEN_DAYS[a.hd] ?? 30} days` : <span className="muted">Off</span>}
+                  </td>
                   <td>
                     <label className="sw"><input type="checkbox" id={`cat-mgr-${a.hd}-${c.key}`} checked={!!c.mgrApproval} disabled={act.pending} aria-label={`Manager approval needed: ${c.name}`} onChange={(e) => { const on = e.target.checked; void act.runPatch(() => api(`/admin/categories/${c.id}/mgr-approval`, { method: 'PATCH', body: { on, subs: c.mgrApprovalSubs } }), (o) => { const row = o.categories.find((x: any) => x.id === c.id); if (row) row.mgrApproval = on; return o; }); }} /></label>
                     {c.mgrApproval && c.mgrApprovalSubs?.length ? <div className="sub">{c.mgrApprovalSubs.join(', ')}</div> : null}

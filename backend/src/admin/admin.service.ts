@@ -10,6 +10,7 @@ import { AuditService } from '../audit/audit.service';
 import { HelpdeskConfigService } from '../helpdesk-config/config.service';
 
 const LEAD_HDS = ['HR', 'IT', 'ADM'];
+const canConfigureReopen = (hd: string) => hd !== 'SF';
 const SLA_LABEL: Record<string, string> = { IT: 'IT and Support', ADM: 'Admin Desk', shared: 'HR and L&D' };
 const MERGE_MS = 60000;
 const STEP_LABEL: Record<string, string> = { lnd: 'L&D', ith: 'IT head', adm: 'Admin head' };
@@ -168,8 +169,9 @@ export class AdminService {
       if (other) await repo.update(other.id, { sortOrder: other.sortOrder + 1 });
     }
     Object.assign(c, { name: b.name.trim(), subs, defaultPriority: b.defaultPriority || 'Medium' });
-    if (LEAD_HDS.includes(b.helpdesk)) Object.assign(c, { leadId: b.ownerId || null, confidential: !!b.confidential, reopenAllowed: !!b.reopenAllowed });
+    if (LEAD_HDS.includes(b.helpdesk)) Object.assign(c, { leadId: b.ownerId || null, confidential: !!b.confidential });
     else c.ownerId = b.ownerId || null;
+    if (canConfigureReopen(b.helpdesk)) c.reopenAllowed = !!b.reopenAllowed;
     if (b.helpdesk === 'LND') c.requestType = b.requestType || 'portal';
     if (b.helpdesk === 'SF' && b.slaOverride !== undefined) c.slaOverride = Object.keys(b.slaOverride).length ? b.slaOverride : null;
     const mgrBefore = isNew ? null : mgrText(c);

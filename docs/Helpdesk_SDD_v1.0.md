@@ -278,7 +278,7 @@ ANALYTICS  [My tickets|My work and queues|Helpdesk-wide] [All|HR|L&D|IT|Admin] [
 
 | Item | Detail | Label |
 |---|---|---|
-| Scope views (My tickets) | Raised by me; Assigned to me; My categories / All L&D / All IT / All Admin Desk / All Salesforce (queue); HR tickets (read-only); All tickets; All I can see; Pending my approval — only those the role allows | Fact |
+| Scope views (My tickets) | Raised by me; Assigned to me; My categories / All L&D / All IT / All Admin Desk / All Salesforce (queue); HR tickets (read-only); All tickets; All I can see; Pending my approval — only those the role allows. Following / CC'd is not a scope here; use the dedicated Following page | Fact |
 | Scope views (Assigned to me) | Assigned to me · My queues · Unassigned in my queues. Non-workers get a 403 page "Assigned to me is for people who work tickets." | Fact |
 | Closed tab columns | Ticket ID, Domain type, Title, Category, Closing response, Closed by, Resolution date, Reopen (button for the requester when allowed, otherwise the reason: "Window passed", "Category disallows", "Not reopenable", "Raise a new case") | Fact |
 | Status filter | "Status (what employees see)" group (ui:Open / In Progress / Pending Input) plus the helpdesk statuses present | Fact |
@@ -400,7 +400,7 @@ FAQ editing: the mock shows "Manage FAQs" as a toast. v1.0 adds an **Edit** butt
 
 | Tab | Content | Label |
 |---|---|---|
-| Categories | Table per helpdesk; Active toggle ("X disabled. Hidden from the form; N open tickets keep it."); Add / Edit modal | Fact |
+| Categories | Table per helpdesk; Reopen column (HR 30 / L&D 14 / IT, Admin 7 days; SF `N/A · Salesforce`); Active toggle ("X disabled. Hidden from the form; N open tickets keep it."); Add / Edit modal | Fact |
 | Form fields | Category select; custom field table with Required / Active toggles, Edit, Remove; locked core fields; live form preview; "Open the real form" | Fact |
 | SLA and escalation | SLA tables (HR and L&D shared, IT, Admin Desk) editable in hours; category overrides; rules (pause on wait, business hours TC, breach e-mail); escalation ladders per helpdesk (target and trigger %). **v0.3:** every save appends an immutable SLA version and a **Version history** table (version, effective from, changed by, change, open tickets on that version) is shown with the note "Changes apply to tickets raised after you save" | Fact |
 | Manager approval | **v0.3:** a per-category toggle (`PATCH /admin/categories/:id/mgr-approval`) with an optional sub-category "Applies to" list; turning it off removes the manager step for new tickets while any additional step still applies; every change is audited | Fact |
@@ -419,7 +419,7 @@ FAQ editing: the mock shows "Manage FAQs" as a toast. v1.0 adds an **Edit** butt
 | Add follower or CC | Person*, Add as Follower / CC; confidential and Salesforce notes | Select a colleague. | Fact |
 | Unfollow KEY? | Confirmation; confidential warning | — | Fact |
 | Cancel KEY? | Reason (optional for L&D / IT / Admin Desk, required for HR) | "Give a reason for cancelling this HR request." for HR | Fact |
-| Add / Edit category | Name*, Sub-categories* (one per line), Default priority, Lead or Owner / queue, Request type (L&D), Confidential, Reopen 30 days | Name the category. · Add at least one sub-category. | Fact |
+| Add / Edit category | Name*, Sub-categories* (one per line), Default priority, Lead or Owner / queue, Request type (L&D), Confidential (HR / IT / Admin), Reopen toggle (HR 30 / L&D 14 / IT, Admin 7 days; hidden for SF) | Name the category. · Add at least one sub-category. | Fact |
 | Add / Edit field | Label*, Type, Placeholder, Options* (Dropdown), Required | Add a label. · Add at least one option. | Fact |
 | Assign / Edit roles | Employee* (new), role checkboxes, HR categories (HR agent), notes | Select an employee. | Fact |
 | Edit FAQ | Question*, Answer* | Write the question. · Write the answer. | Proposal |
@@ -732,7 +732,7 @@ sequenceDiagram
 | `mgr` | Admin Desk travel | Manager (approver field, defaults to my manager) | Fact |
 | `mgr → adm` | Admin Desk purchase | Manager, then Admin head | Fact |
 
-The requester can never approve their own step; a helpdesk admin cannot approve course requests (**Fact**).
+The requester can never approve their own step; a helpdesk admin cannot approve course requests. A manager who approves is added as a `FOLLOWER` on approval, so the ticket leaves Pending my approval and appears on that manager's Following page; the choice is skipped if they already follow it or are the requester / assignee (**Fact**).
 
 **v0.3 — manager-approval toggle and SLA start.** The manager step is per category
 (`categories.mgr_approval` and `mgr_approval_subs`). Migrated defaults: IT **Software and
@@ -787,7 +787,7 @@ flowchart TD
   H1 -- no --> NO
 ```
 
-Only the requester can reopen. A second reopen of the same closure returns 409. Windows are **TC: helpdesk owners**.
+Only the requester can reopen. A second reopen of the same closure returns 409. L&D's category Reopen switch is editable in the Admin console; Salesforce has no switch and shows `N/A · Salesforce`. Windows are **TC: helpdesk owners**.
 
 ### 5.7 Cancel and confirm (L&D, IT, Admin Desk, HR)
 
@@ -912,15 +912,15 @@ Everything in this section is generated from `db/seed/helpdesk-config.json`, whi
 
 | Key | Category | Sub-categories | Default priority | Routing | Confidential | Reopen | Notes |
 |---|---|---|---|---|---|---|---|
-| `COURSE` | Course request | Request a LinkedIn Learning licence · Request a new course or learning path · Request a Skillup Lounge · Request a training session | — | owner: Kavya Nair | No | — | type: course · approval: mgr → lnd |
-| `ACCESS` | L&D portal access | Cannot open the L&D portal · LinkedIn Learning duplicate email · L&D account not activated · LinkedIn Learning licence not assigned | — | owner: L&D Support queue | No | — | type: portal |
-| `ENROL` | Enrolment | Cannot enrol · Wrong enrolment · Withdraw from a course | — | owner: Kavya Nair | No | — | type: portal |
-| `CONTENT` | Content and playback | Content not loading · Progress not saving · Wrong or missing content · Video or audio problem | — | owner: L&D Support queue | No | — | type: portal |
-| `CERT` | Certificates and records | Certificate not generated · Certificate details wrong · Learning history missing · Completion not reflected | — | owner: Kavya Nair | No | — | type: portal |
-| `SESSION` | Training sessions and Skillup Lounge | Session mapping error · Not mapped to my session · Calendar invite issue · Attendance correction · Reschedule request | — | owner: Kavya Nair | No | — | type: portal |
-| `REPORTS` | Reports and data correction | Learning report request · Learning record correction | — | owner: Meera Iyer | No | — | type: portal |
-| `FEEDBACK` | Feedback and suggestions | Course feedback · Portal feedback | — | owner: Kavya Nair | No | — | type: portal |
-| `OTHER` | Other | Other L&D question | — | owner: Kavya Nair | No | — | type: portal |
+| `COURSE` | Course request | Request a LinkedIn Learning licence · Request a new course or learning path · Request a Skillup Lounge · Request a training session | — | owner: Kavya Nair | No | Yes | type: course · approval: mgr → lnd · reopen 14 days |
+| `ACCESS` | L&D portal access | Cannot open the L&D portal · LinkedIn Learning duplicate email · L&D account not activated · LinkedIn Learning licence not assigned | — | owner: L&D Support queue | No | Yes | type: portal · reopen 14 days |
+| `ENROL` | Enrolment | Cannot enrol · Wrong enrolment · Withdraw from a course | — | owner: Kavya Nair | No | Yes | type: portal · reopen 14 days |
+| `CONTENT` | Content and playback | Content not loading · Progress not saving · Wrong or missing content · Video or audio problem | — | owner: L&D Support queue | No | Yes | type: portal · reopen 14 days |
+| `CERT` | Certificates and records | Certificate not generated · Certificate details wrong · Learning history missing · Completion not reflected | — | owner: Kavya Nair | No | Yes | type: portal · reopen 14 days |
+| `SESSION` | Training sessions and Skillup Lounge | Session mapping error · Not mapped to my session · Calendar invite issue · Attendance correction · Reschedule request | — | owner: Kavya Nair | No | Yes | type: portal · reopen 14 days |
+| `REPORTS` | Reports and data correction | Learning report request · Learning record correction | — | owner: Meera Iyer | No | Yes | type: portal · reopen 14 days |
+| `FEEDBACK` | Feedback and suggestions | Course feedback · Portal feedback | — | owner: Kavya Nair | No | Yes | type: portal · reopen 14 days |
+| `OTHER` | Other | Other L&D question | — | owner: Kavya Nair | No | Yes | type: portal · reopen 14 days |
 
 #### IT and Support (9 categories)
 
@@ -965,6 +965,8 @@ Everything in this section is generated from `db/seed/helpdesk-config.json`, whi
 | `DEFECT` | Defect | Something stopped working · Error message | — | owner: Rohan Das | No | — |  |
 | `HOWTO` | How-to and training | Salesforce usage question · Salesforce training request | — | owner: SF Ops queue | No | — |  |
 | `OTHER` | Other | Other Salesforce question | — | owner: SF Ops queue | No | — |  |
+
+Salesforce Reopen stays `—`: the Admin console shows `N/A · Salesforce`, because cases reopen in Salesforce and this app tells the requester to raise a new case. **Fact**
 
 ### 6.2 Form fields
 

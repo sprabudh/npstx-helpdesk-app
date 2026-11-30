@@ -148,9 +148,9 @@ describe('Helpdesk API (e2e)', () => {
     expect(me.body.now).toMatch(iso);
   });
 
-  it('following and CC are available to every employee and share one relation list', async () => {
+  it('following and CC have a dedicated page and are not a My tickets scope', async () => {
     const me = await http().get('/api/me').set(as('u6')).expect(200);
-    expect(me.body.views.map((v: [string, string]) => v[0])).toContain('following');
+    expect(me.body.views.map((v: [string, string]) => v[0])).not.toContain('following');
     expect(me.body.counts).toEqual(expect.objectContaining({ followingCount: expect.any(Number), ccCount: expect.any(Number) }));
     const list = await http().get('/api/tickets?view=following&size=100').set(as('u6')).expect(200);
     expect(list.body.rows.some((t: { key: string }) => t.key === 'HR-000127')).toBe(true);
@@ -166,6 +166,8 @@ describe('Helpdesk API (e2e)', () => {
     expect(admin.body.priorities.SF).toBeDefined();
     expect(admin.body.coreFields.SF).toBeDefined();
     expect(admin.body.assignableRoles).toContain('SF_ADMIN');
+    expect(admin.body.categories.find((c: { helpdesk: string; key: string }) => c.helpdesk === 'LND' && c.key === 'CERT').reopenAllowed).toBe(true);
+    expect(admin.body.categories.find((c: { helpdesk: string; key: string }) => c.helpdesk === 'SF' && c.key === 'DATA').reopenAllowed).toBeNull();
     const sf = await http().put('/api/admin/sf-escalation').set(as('u20')).send({ who: 'q_sf_sr' }).expect(200);
     expect(sf.body.toast).toBeNull();
     await http().put('/api/admin/people/u27/roles').set(as('u20')).send({ roles: ['SF_ADMIN'], hrCategories: [] }).expect(200);
@@ -264,6 +266,8 @@ describe('Helpdesk API (e2e)', () => {
     expect(r.body.code).toBe('INVALID_TRANSITION');
     await http().post('/api/tickets/LND-000048/approval').set(as('u3')).send({ decision: 'Approved' }).expect(403);
     await http().post('/api/tickets/LND-000048/approval').set(as('u6')).send({ decision: 'Approved' }).expect(200);
+    const followed = await http().get('/api/following?rel=FOLLOWER&grp=open').set(as('u6')).expect(200);
+    expect(followed.body.rows.some((t: { key: string }) => t.key === 'LND-000048')).toBe(true);
   });
 
   it('FAQ feedback is upserted and returned to the same person after a reload', async () => {

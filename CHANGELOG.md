@@ -306,3 +306,22 @@ personas and role catalogue (§3, §3.1); shell (§4.1); dashboard (§4.2); rais
 console (§4.9); modals (§4.10); routing and assignment (§5.2); approvals (§5.4); SLA and escalation
 (§5.5); notifications (§5.10); priorities (§6.4); escalation ladders (§6.5); data model (§9.1);
 REST API (§10.1); testing (§14); differences and open decisions (§20.2, §20.3).
+
+---
+
+## 8. Reopen configuration, Following tab and approval follow
+
+- **L&D categories now expose Reopen in the Admin console.** The column and Add / Edit checkbox are
+  no longer tied to the category-lead helpdesks; L&D uses the same 14-day window as ticket policy and
+  saves `categories.reopen_allowed`. **Fact**
+- **Salesforce stays non-reopenable.** Its category table shows `N/A · Salesforce` and the modal does
+  not send a reopen flag; cases continue to reopen in Salesforce. **Fact**
+- The admin Reopen label now uses each helpdesk's actual window (HR 30, L&D 14, IT / Admin 7 days)
+  instead of a hardcoded 30 days. **Fact**
+- **Following / CC'd is no longer a My tickets scope.** `/api/me.views` omits it and the Focus switch
+  only offers the role's ticket work scopes; the dedicated `/following` page and Dashboard button
+  remain. **Fact**
+- **Managers auto-follow on approval.** When a user with the `MANAGER` role approves a step, a
+  `FOLLOWER` relation is inserted for that ticket; the ticket moves from Pending my approval to their
+  Following page. Existing follower / CC / tagged relations, requester and assignee are not duplicated.
+  **Fact**

@@ -366,6 +366,13 @@ export class TicketActionsService {
     return { toast: internal ? 'Internal note added. The requester cannot see it.' : 'Reply sent. The requester and followers were notified.', warnings, resumed };
   }
 
+  private async autoFollowApprover(u: Principal, r: Row, now: Date) {
+    if (relOf(r.ctx, u.id) || r.t.requesterId === u.id || r.t.assigneeId === u.id) return;
+    await this.loader.ds.getRepository(FollowerEntity).insert({ ticketKey: r.t.key, userId: u.id, relation: 'FOLLOWER', addedById: u.id });
+    r.ctx.followers.push({ userId: u.id, relation: 'FOLLOWER', addedById: u.id });
+    await this.loader.event(r.t.key, `${u.name} started following after approval`, 'assign', now);
+  }
+
   // ---------- approvals ----------
   async decide(u: Principal, key: string, decision: 'Approved' | 'Rejected', note?: string) {
     const r = await this.loader.one(u, key);
@@ -391,6 +398,7 @@ export class TicketActionsService {
         await this.startAfterApproval(u, r, now);
       }
     }
+    if (decision === 'Approved' && has(u, 'MANAGER')) await this.autoFollowApprover(u, r, now);
     if (n) await this.addComment(key, u.id, n, false);
     await this.save(r, {});
     await this.audit.record(u.id, 'ticket.approval', `${label} ${decision.toLowerCase()} ${key}`, { target: key });
