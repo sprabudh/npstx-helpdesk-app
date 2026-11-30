@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { FollowerRef } from '../domain/types';
 import { Helpdesk } from '../domain/types';
-import { PRIORITY_VISIBLE_TO_REQUESTER } from '../domain/policy';
 import { HelpdeskConfigService } from '../helpdesk-config/config.service';
 import {
   channelSet, confidentialText, EVENT_CATALOGUE, EventType, RecipientRule, TemplateVars,
@@ -116,8 +115,7 @@ export class TicketEventEmitter {
     const payload = this.buildPayload(type, ticket, actor, context, plain);
 
     for (const recipient of final) {
-      // Hidden priority (TC): never send a priority value to a plain requester.
-      if (type === 'TICKET_PRIORITY_CHANGED' && !PRIORITY_VISIBLE_TO_REQUESTER && recipient === ticket.requesterId) continue;
+      if (type === 'TICKET_PRIORITY_CHANGED' && recipient === ticket.requesterId) continue;
       const threshold = context.threshold ? `:${context.threshold}` : '';
       const level = context.level != null ? `:L${context.level}` : '';
       await this.gateway.publish({
@@ -156,6 +154,7 @@ export class TicketEventEmitter {
       case 'approver-next': return ctx.approverIds ?? [];
       case 'approval-reject': return [ticket.requesterId, ctx.preAssignedId ?? '', ...followerIds];
       case 'hd-admins': return this.hdAdmins();
+      case 'priority-ops': return [assignee, ...this.cfg.queueMembers(ticket.assigneeId), leadId ?? '', ...this.hdAdmins()];
       case 'category-lead': return [leadId ?? ''];
       case 'target': return [ctx.targetUserId ?? ''];
       case 'internal-staff': return [assignee, ...(ctx.staffIds ?? [])];

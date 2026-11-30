@@ -94,11 +94,12 @@ run` **12 passed** · Playwright **20 passed**. The acceptance tests live in
 
 - The raise drawer has **no priority control** for any of the five helpdesks. A priority sent by a
   client is ignored; the category default applies (Admin Desk urgency mapping and the AI voice
-  assist may still raise it). Priority stays visible to workers in tables, filters, detail and
+  assist may still raise it). Priority is operational-only in tables, filters, detail and
   analytics. **Fact**
 - The AI answer to "how long does a … ticket take" states the times **without naming a priority**.
-  `PRIORITY_VISIBLE_TO_REQUESTER` controls whether plain requesters see priority at all (default
-  **true**). **Fact** (**TC**)
+  `PRIORITY_VISIBLE_TO_REQUESTER` is fixed **false**; the server redacts priority from requesters,
+  My tickets, Following, History and search, and hides priority filters, sorting and timeline
+  values. **Fact**
 - Copy: L&D FAQ #7, the Admin Desk urgency hint, the Core-fields chips and the raise preview no
   longer prompt for a priority; requester-facing FAQ answers were reworded to describe automatic
   prioritisation instead of naming a level. **Fact**
@@ -202,8 +203,8 @@ All 26 backend v0.3 tests (`backend/test/v03.e2e-spec.ts`) pass; the frontend re
 | `resolve` | range | Avg resolution | Mean SLA start → resolution (resolved, raised in range) |
 
 Charts: `byHd`, `byPri`, `topCats` (5 + Other), `series` (daily raised), `ageing` (open by age);
-`byHd` and `topCats` sum to `raised`. `priorityVisible` hides `byPri` from plain requesters when
-`PRIORITY_VISIBLE_TO_REQUESTER=false`.
+`byHd` and `topCats` sum to `raised`. `priorityVisible` hides `byPri` from requesters and auditors;
+the operational-overview policy also hides it from non-working scopes.
 
 ### Assignee performance (`GET /admin/performance` → `rows[].counts`; columns `COLS`)
 
@@ -288,8 +289,8 @@ escHandovers`, `overdueRows = overdueCard`. There is no compliance column.
 - **Cover routing never changes a queue-routed ticket.** **TC**.
 - **60-second coalescing** of same-cell SLA edits applies only when no ticket was raised under the
   newest version. **TC**.
-- `PRIORITY_VISIBLE_TO_REQUESTER` defaults to **true**; set `false` to hide priority from plain
-  requesters in tables, filters, detail and the analytics "By priority" chart. **TC**.
+- Priority visibility is decided: `PRIORITY_VISIBLE_TO_REQUESTER` is fixed **false**; requesters
+  never see priority, auditors see it only in audit records. **Fact**.
 - Redirecting SLA/escalation notifications for an out-of-office owner is **off** by default. **TC**.
 - Notification event names, short copy, channel sets, recipient rules and reminder thresholds were
   derived from the repository because NOTIFICATION_MATRIX / NOTIFICATION_CATALOGUE were not
@@ -305,3 +306,41 @@ personas and role catalogue (§3, §3.1); shell (§4.1); dashboard (§4.2); rais
 console (§4.9); modals (§4.10); routing and assignment (§5.2); approvals (§5.4); SLA and escalation
 (§5.5); notifications (§5.10); priorities (§6.4); escalation ladders (§6.5); data model (§9.1);
 REST API (§10.1); testing (§14); differences and open decisions (§20.2, §20.3).
+
+---
+
+## 8. Reopen configuration, Following tab and approval follow
+
+- **L&D categories now expose Reopen in the Admin console.** The column and Add / Edit checkbox are
+  no longer tied to the category-lead helpdesks; L&D uses the same 14-day window as ticket policy and
+  saves `categories.reopen_allowed`. **Fact**
+- **Salesforce stays non-reopenable.** Its category table shows `N/A · Salesforce` and the modal does
+  not send a reopen flag; cases continue to reopen in Salesforce. **Fact**
+- The admin Reopen label now uses each helpdesk's actual window (HR 30, L&D 14, IT / Admin 7 days)
+  instead of a hardcoded 30 days. **Fact**
+- **Following / CC'd is no longer a My tickets scope.** `/api/me.views` omits it and the Focus switch
+  only offers the role's ticket work scopes; the dedicated `/following` page and Dashboard button
+  remain. **Fact**
+- **Managers auto-follow on approval.** When a user with the `MANAGER` role approves a step, a
+  `FOLLOWER` relation is inserted for that ticket; the ticket moves from Pending my approval to their
+  Following page. Existing follower / CC / tagged relations, requester and assignee are not duplicated.
+  **Fact**
+
+---
+
+## 9. Custom field classification
+
+- **One core field set for every helpdesk.** Category, Sub-category, Title, Description, Location,
+  Manager CC and followers, and Attachments are the only locked fields; Salesforce keeps its Type /
+  Reason / Subject labels. **Fact**
+- **All department and category detail fields are now custom.** IT and Admin category fields are
+  `custom = yes`, and the previously hardcoded L&D / Salesforce fields are seeded as editable
+  `form_fields` rows. `category_key = 'ALL'` covers helpdesk-wide fields such as Request type and
+  Related ticket without a schema change. **Fact**
+- **Existing validation and defaults are preserved.** Custom fields now apply the same pattern,
+  minimum, date and cross-field rules, and `defaultValue = mgr` still resolves to the requester's
+  manager. Core Location and manager CC are available on every raise form; HR confidential defaults
+  and non-HR opt-in behaviour are unchanged. **Fact**
+- **Existing databases move with a targeted migration.** `CustomFields1763500000000` flips the old
+  locked rows, removes duplicated Location category rows, inserts the new custom rows and updates
+  the core-field setting without reseeding tickets or users. **Fact**

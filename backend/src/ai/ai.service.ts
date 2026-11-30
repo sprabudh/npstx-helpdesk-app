@@ -120,7 +120,7 @@ export class AiService {
       : vis.map((r) => [r, score(r)] as const).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1] || b[0].t.updatedAt.getTime() - a[0].t.updatedAt.getTime()).map((x) => x[0]);
     const faqs = (await this.retrieve(u, qtext, 4)).filter((d) => d.kind === 'faq');
     const faqDtos = faqs.map((d) => ({ id: d.faqId!, helpdesk: d.helpdesk, question: d.title, categoryKey: d.categoryKey ?? null }));
-    const res: Record<string, any> = { q: qtext, tickets: tickets.slice(0, 6).map((r) => this.q.listItem(u, r)), total: tickets.length, faqs: faqDtos, answer: null };
+    const res: Record<string, any> = { q: qtext, tickets: tickets.slice(0, 6).map((r) => this.q.listItem(u, r, 'search')), total: tickets.length, faqs: faqDtos, answer: null };
     if (!full) return res;
 
     const own = vis.filter((r) => r.t.requesterId === u.id);
@@ -136,7 +136,7 @@ export class AiService {
       push({ t: 'text', v: '.' });
     };
     const lines = (rs: Row[], f: (r: Row) => void) => rs.forEach((r, i) => { if (i) push({ t: 'br' }); f(r); });
-    const setT = (a: Row[]) => { res.tickets = a.slice(0, 6).map((r) => this.q.listItem(u, r)); res.total = a.length; };
+    const setT = (a: Row[]) => { res.tickets = a.slice(0, 6).map((r) => this.q.listItem(u, r, 'search')); res.total = a.length; };
     const sfAllowed = allowedHds(u).includes('SF');
     if (/sales ?force/.test(ql) && !sfAllowed) {
       push({ t: 'text', v: 'The Salesforce helpdesk is available only to employees in Sales, Presales and Solutions. Your department is ' }, { t: 'b', v: u.dept ?? 'not set' },

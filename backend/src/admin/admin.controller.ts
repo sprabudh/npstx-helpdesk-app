@@ -116,7 +116,7 @@ export class AdminController {
   @Put('people/:id/roles') setRoles(@CurrentUser() u: Principal, @Param('id') id: string, @Body() b: RolesDto) {
     return this.svc.setRoles(u, id, b);
   }
-  @Get('audit') auditLog() {
+  @Get('audit') @RequireAnyRole('HD_ADMIN', 'AUDITOR') auditLog() {
     return this.audit.list(100);
   }
   @Get('performance') performance(@CurrentUser() u: Principal, @Query('hd') hd?: string, @Query('range') range?: string, @Query('q') q?: string, @Query('group') group?: string) {

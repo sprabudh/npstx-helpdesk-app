@@ -62,7 +62,7 @@ export class HelpdeskConfigService implements OnModuleInit {
     return this.cats.find((c) => c.helpdesk === hd && c.key === key) ?? null;
   }
   formFields(hd: string, cat: string, includeInactive = false): FormFieldEntity[] {
-    return this.fields.filter((f) => f.helpdesk === hd && f.categoryKey === cat && (includeInactive || f.active));
+    return this.fields.filter((f) => f.helpdesk === hd && (f.categoryKey === cat || f.categoryKey === 'ALL') && (includeInactive || f.active));
   }
   allFields(): FormFieldEntity[] {
     return this.fields;

@@ -64,6 +64,7 @@ export type RecipientRule =
   | 'approver-next' // the approver(s) of the next step
   | 'approval-reject' // requester + pre-assigned agent + followers
   | 'hd-admins' // every Helpdesk admin
+  | 'priority-ops' // assignee, queue, category lead and HD admins; never the requester
   | 'category-lead' // the category lead
   | 'target' // the single person in context.targetUserId (CC / follower / tag / removal)
   | 'internal-staff' // current assignee (if not the author) + @mentioned staff
@@ -158,8 +159,8 @@ export const EVENT_CATALOGUE: Record<EventType, EventDef> = {
     template: (v) => `${v.actorName} changed ${v.key} to ${v.status}`,
   },
   TICKET_PRIORITY_CHANGED: {
-    type: 'TICKET_PRIORITY_CHANGED', category: 'NOTIFICATION', channels: ['in-app', 'email'], recipient: 'requester', recommended: true,
-    summary: 'The priority changed (matrix event the catalogue lacks).',
+    type: 'TICKET_PRIORITY_CHANGED', category: 'NOTIFICATION', channels: ['in-app', 'email'], recipient: 'priority-ops', recommended: true,
+    summary: 'The priority changed for operational staff only (matrix event the catalogue lacks).',
     template: (v) => `Priority of ${v.key} changed to ${v.priority}`,
   },
   TICKET_REASSIGNED: {

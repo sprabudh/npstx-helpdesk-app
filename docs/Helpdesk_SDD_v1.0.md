@@ -278,7 +278,7 @@ ANALYTICS  [My tickets|My work and queues|Helpdesk-wide] [All|HR|L&D|IT|Admin] [
 
 | Item | Detail | Label |
 |---|---|---|
-| Scope views (My tickets) | Raised by me; Assigned to me; My categories / All L&D / All IT / All Admin Desk / All Salesforce (queue); HR tickets (read-only); All tickets; All I can see; Pending my approval — only those the role allows | Fact |
+| Scope views (My tickets) | Raised by me; Assigned to me; My categories / All L&D / All IT / All Admin Desk / All Salesforce (queue); HR tickets (read-only); All tickets; All I can see; Pending my approval — only those the role allows. Following / CC'd is not a scope here; use the dedicated Following page | Fact |
 | Scope views (Assigned to me) | Assigned to me · My queues · Unassigned in my queues. Non-workers get a 403 page "Assigned to me is for people who work tickets." | Fact |
 | Closed tab columns | Ticket ID, Domain type, Title, Category, Closing response, Closed by, Resolution date, Reopen (button for the requester when allowed, otherwise the reason: "Window passed", "Category disallows", "Not reopenable", "Raise a new case") | Fact |
 | Status filter | "Status (what employees see)" group (ui:Open / In Progress / Pending Input) plus the helpdesk statuses present | Fact |
@@ -319,7 +319,7 @@ ANALYTICS  [My tickets|My work and queues|Helpdesk-wide] [All|HR|L&D|IT|Admin] [
 | Reassign | Workers, open tickets | Target must be an agent or queue of the helpdesk and differ from the current assignee | Fact |
 | Escalate | Workers, open, below the top level | Reason required ("Give a reason so the next level has context.") | Fact |
 | Resolve / Close | Workers, open | Message required; non-L&D-style helpdesks also pick Resolved / Rejected / Cancelled / Duplicate | Fact |
-| Cancel request | Requester, open, L&D-style helpdesks | — | Fact |
+| Cancel request | Requester, open, L&D-style helpdesks or HR | Optional reason for L&D-style; required reason for HR, including confidential categories | Fact |
 | Confirm resolution | Requester, status Resolved, L&D-style | Moves to Closed | Fact |
 | Reopen ticket | Requester, closed, within window, category allows | 409 on a second reopen of the same closure | Fact |
 | Follow / Unfollow | Viewers who are not requester or assignee | Unfollowing a confidential ticket removes access | Fact |
@@ -366,7 +366,7 @@ Denied states: 404 "Ticket not found"; 403 "You do not have access to this ticke
 | L&D form | Request type (Course request / Portal problem), category, sub, learning source and item, session date (Sessions), justification (course) or problem and device (portal), approval chain note or routing note | Fact |
 | Salesforce form | Note "Submitting creates a Case in Salesforce", Type, Reason, Account, Opportunity ID (006…, 15 or 18 chars), Record link (required for data changes), Business need (enhancements), routing note | Fact |
 | IT and Admin Desk form | Schema driven: fields with show / required conditions, defaults (approver = my manager), patterns, `notPast` and `gteField` checks, approval note | Fact |
-| Priority | **v0.3:** there is no priority control for any helpdesk. A priority sent by the client is ignored and the category default applies (Admin Desk urgency mapping and the AI voice assist may still raise it). Priority stays visible to workers | Fact |
+| Priority | **v0.3:** there is no priority control for any helpdesk. A priority sent by the client is ignored and the category default applies (Admin Desk urgency mapping and the AI voice assist may still raise it). Priority is operational-only: requesters never see it | Fact |
 | Redirect | Keyword check on title and description; "Switch to X" keeps title and description; "Keep Y" hides it | Fact |
 | AI assist | Mic → listening (timer) → transcribing → analysing → filled. Errors: denied, no speech, unclear, network, blocked (Salesforce for others). Undo per field, Clear all, Re-analyse after editing the transcript | Fact |
 | Live speech | When the browser has the Web Speech API, "Your microphone (live)" appears in the sample list | Proposal |
@@ -400,7 +400,7 @@ FAQ editing: the mock shows "Manage FAQs" as a toast. v1.0 adds an **Edit** butt
 
 | Tab | Content | Label |
 |---|---|---|
-| Categories | Table per helpdesk; Active toggle ("X disabled. Hidden from the form; N open tickets keep it."); Add / Edit modal | Fact |
+| Categories | Table per helpdesk; Reopen column (HR 30 / L&D 14 / IT, Admin 7 days; SF `N/A · Salesforce`); Active toggle ("X disabled. Hidden from the form; N open tickets keep it."); Add / Edit modal | Fact |
 | Form fields | Category select; custom field table with Required / Active toggles, Edit, Remove; locked core fields; live form preview; "Open the real form" | Fact |
 | SLA and escalation | SLA tables (HR and L&D shared, IT, Admin Desk) editable in hours; category overrides; rules (pause on wait, business hours TC, breach e-mail); escalation ladders per helpdesk (target and trigger %). **v0.3:** every save appends an immutable SLA version and a **Version history** table (version, effective from, changed by, change, open tickets on that version) is shown with the note "Changes apply to tickets raised after you save" | Fact |
 | Manager approval | **v0.3:** a per-category toggle (`PATCH /admin/categories/:id/mgr-approval`) with an optional sub-category "Applies to" list; turning it off removes the manager step for new tickets while any additional step still applies; every change is audited | Fact |
@@ -418,8 +418,8 @@ FAQ editing: the mock shows "Manage FAQs" as a toast. v1.0 adds an **Edit** butt
 | Reassign KEY | New assignee*, Handover note (internal) | — | Fact |
 | Add follower or CC | Person*, Add as Follower / CC; confidential and Salesforce notes | Select a colleague. | Fact |
 | Unfollow KEY? | Confirmation; confidential warning | — | Fact |
-| Cancel KEY? | Reason (optional) | — | Fact |
-| Add / Edit category | Name*, Sub-categories* (one per line), Default priority, Lead or Owner / queue, Request type (L&D), Confidential, Reopen 30 days | Name the category. · Add at least one sub-category. | Fact |
+| Cancel KEY? | Reason (optional for L&D / IT / Admin Desk, required for HR) | "Give a reason for cancelling this HR request." for HR | Fact |
+| Add / Edit category | Name*, Sub-categories* (one per line), Default priority, Lead or Owner / queue, Request type (L&D), Confidential (HR / IT / Admin), Reopen toggle (HR 30 / L&D 14 / IT, Admin 7 days; hidden for SF) | Name the category. · Add at least one sub-category. | Fact |
 | Add / Edit field | Label*, Type, Placeholder, Options* (Dropdown), Required | Add a label. · Add at least one option. | Fact |
 | Assign / Edit roles | Employee* (new), role checkboxes, HR categories (HR agent), notes | Select an employee. | Fact |
 | Edit FAQ | Question*, Answer* | Write the question. · Write the answer. | Proposal |
@@ -732,7 +732,7 @@ sequenceDiagram
 | `mgr` | Admin Desk travel | Manager (approver field, defaults to my manager) | Fact |
 | `mgr → adm` | Admin Desk purchase | Manager, then Admin head | Fact |
 
-The requester can never approve their own step; a helpdesk admin cannot approve course requests (**Fact**).
+The requester can never approve their own step; a helpdesk admin cannot approve course requests. A manager who approves is added as a `FOLLOWER` on approval, so the ticket leaves Pending my approval and appears on that manager's Following page; the choice is skipped if they already follow it or are the requester / assignee (**Fact**).
 
 **v0.3 — manager-approval toggle and SLA start.** The manager step is per category
 (`categories.mgr_approval` and `mgr_approval_subs`). Migrated defaults: IT **Software and
@@ -787,20 +787,23 @@ flowchart TD
   H1 -- no --> NO
 ```
 
-Only the requester can reopen. A second reopen of the same closure returns 409. Windows are **TC: helpdesk owners**.
+Only the requester can reopen. A second reopen of the same closure returns 409. L&D's category Reopen switch is editable in the Admin console; Salesforce has no switch and shows `N/A · Salesforce`. Windows are **TC: helpdesk owners**.
 
-### 5.7 Cancel and confirm (L&D, IT, Admin Desk)
+### 5.7 Cancel and confirm (L&D, IT, Admin Desk, HR)
 
 ```mermaid
 stateDiagram-v2
   [*] --> Open
-  Open --> Cancelled: Requester · Cancel request (optional reason)
+  Open --> Cancelled: Requester · Cancel request (optional reason for L&D / IT / Admin Desk)
   Open --> Resolved: Agent · Resolve with note
   Resolved --> Closed: Requester · Confirm resolution
   Resolved --> Closed: Auto-close after quiet period (TC)
   Resolved --> Reopened: Requester · Reopen within window
   Reopened --> Open
+  Open --> Closed: HR requester · Cancel request with required reason · Closed · Cancelled
 ```
+
+HR keeps its direct Close lifecycle (§5.6). Any open HR request, including confidential categories, can be cancelled by its requester; the reason is required, work and SLA stop, and the ticket appears in History as **Closed · Cancelled**. Cancelled HR tickets cannot be reopened.
 
 ### 5.8 Follow, CC and tag
 
@@ -909,15 +912,15 @@ Everything in this section is generated from `db/seed/helpdesk-config.json`, whi
 
 | Key | Category | Sub-categories | Default priority | Routing | Confidential | Reopen | Notes |
 |---|---|---|---|---|---|---|---|
-| `COURSE` | Course request | Request a LinkedIn Learning licence · Request a new course or learning path · Request a Skillup Lounge · Request a training session | — | owner: Kavya Nair | No | — | type: course · approval: mgr → lnd |
-| `ACCESS` | L&D portal access | Cannot open the L&D portal · LinkedIn Learning duplicate email · L&D account not activated · LinkedIn Learning licence not assigned | — | owner: L&D Support queue | No | — | type: portal |
-| `ENROL` | Enrolment | Cannot enrol · Wrong enrolment · Withdraw from a course | — | owner: Kavya Nair | No | — | type: portal |
-| `CONTENT` | Content and playback | Content not loading · Progress not saving · Wrong or missing content · Video or audio problem | — | owner: L&D Support queue | No | — | type: portal |
-| `CERT` | Certificates and records | Certificate not generated · Certificate details wrong · Learning history missing · Completion not reflected | — | owner: Kavya Nair | No | — | type: portal |
-| `SESSION` | Training sessions and Skillup Lounge | Session mapping error · Not mapped to my session · Calendar invite issue · Attendance correction · Reschedule request | — | owner: Kavya Nair | No | — | type: portal |
-| `REPORTS` | Reports and data correction | Learning report request · Learning record correction | — | owner: Meera Iyer | No | — | type: portal |
-| `FEEDBACK` | Feedback and suggestions | Course feedback · Portal feedback | — | owner: Kavya Nair | No | — | type: portal |
-| `OTHER` | Other | Other L&D question | — | owner: Kavya Nair | No | — | type: portal |
+| `COURSE` | Course request | Request a LinkedIn Learning licence · Request a new course or learning path · Request a Skillup Lounge · Request a training session | — | owner: Kavya Nair | No | Yes | type: course · approval: mgr → lnd · reopen 14 days |
+| `ACCESS` | L&D portal access | Cannot open the L&D portal · LinkedIn Learning duplicate email · L&D account not activated · LinkedIn Learning licence not assigned | — | owner: L&D Support queue | No | Yes | type: portal · reopen 14 days |
+| `ENROL` | Enrolment | Cannot enrol · Wrong enrolment · Withdraw from a course | — | owner: Kavya Nair | No | Yes | type: portal · reopen 14 days |
+| `CONTENT` | Content and playback | Content not loading · Progress not saving · Wrong or missing content · Video or audio problem | — | owner: L&D Support queue | No | Yes | type: portal · reopen 14 days |
+| `CERT` | Certificates and records | Certificate not generated · Certificate details wrong · Learning history missing · Completion not reflected | — | owner: Kavya Nair | No | Yes | type: portal · reopen 14 days |
+| `SESSION` | Training sessions and Skillup Lounge | Session mapping error · Not mapped to my session · Calendar invite issue · Attendance correction · Reschedule request | — | owner: Kavya Nair | No | Yes | type: portal · reopen 14 days |
+| `REPORTS` | Reports and data correction | Learning report request · Learning record correction | — | owner: Meera Iyer | No | Yes | type: portal · reopen 14 days |
+| `FEEDBACK` | Feedback and suggestions | Course feedback · Portal feedback | — | owner: Kavya Nair | No | Yes | type: portal · reopen 14 days |
+| `OTHER` | Other | Other L&D question | — | owner: Kavya Nair | No | Yes | type: portal · reopen 14 days |
 
 #### IT and Support (9 categories)
 
@@ -963,118 +966,173 @@ Everything in this section is generated from `db/seed/helpdesk-config.json`, whi
 | `HOWTO` | How-to and training | Salesforce usage question · Salesforce training request | — | owner: SF Ops queue | No | — |  |
 | `OTHER` | Other | Other Salesforce question | — | owner: SF Ops queue | No | — |  |
 
+Salesforce Reopen stays `—`: the Admin console shows `N/A · Salesforce`, because cases reopen in Salesforce and this app tells the requester to raise a new case. **Fact**
+
 ### 6.2 Form fields
 
-Core fields per helpdesk (locked, shown in the Admin console):
+Core fields (locked, shown in the Admin console) are identical for every helpdesk: Category · Sub-category · Title · Description · Location · Manager CC and followers · Attachments. Salesforce labels the first three as Type · Reason · Subject.
 
-| Helpdesk | Core fields |
-|---|---|
-| HR | Category · Sub-category · Title · Description · Location · Manager CC and followers · Attachments |
-| L&D | Request type · Category · Sub-category · Platform / learning source · Course name / learning item · Session date and time (sessions) · Business justification (course requests) · Problem details (portal problems) · Device and browser · Priority · Title · Description · CC colleagues · Attachments |
-| IT and Support | Category · Sub-category · Priority · Title · Description · CC colleagues · Attachments · Related ticket |
-| Admin Desk | Category · Sub-category · Priority · Title · Description · CC colleagues · Attachments · Related ticket |
-| Salesforce | Type · Reason · Account name · Opportunity ID · Record link or ID · Business need and impact (enhancements) · Priority · Subject · Description · CC colleagues · Attachments |
-
-Category fields (`custom = no`, defined by the SDD and locked) and custom fields added in the Admin console (`custom = yes`). Conditions use `field op value`; the raise form and the server evaluate the same JSON.
+Every other field is a category field added through the Admin console (`custom = yes`) and is editable, required-toggleable, deactivatable and removable. A field with category `ALL` applies to the whole helpdesk. Conditions use `field op value`; the raise form and the server evaluate the same JSON.
 
 #### HR
 
 | Category | Key | Label | Type | Options | Required | Shown when | Default | Rules and hints | Custom |
 |---|---|---|---|---|---|---|---|---|---|
-| LEAVE | `datesAffected` | Date(s) affected | Short text |  | no |  |  | placeholder "e.g. 21–23 Oct 2026" | yes |
 | PAY | `payMonth` | Payslip / salary month | Month |  | yes |  |  |  | yes |
+| LEAVE | `datesAffected` | Date(s) affected | Short text |  | no |  |  | placeholder "e.g. 21–23 Oct 2026" | yes |
 | REIMB | `claimId` | Claim ID | Short text |  | yes |  |  | placeholder "e.g. CLM-20431" | yes |
 
 #### L&D
 
 | Category | Key | Label | Type | Options | Required | Shown when | Default | Rules and hints | Custom |
 |---|---|---|---|---|---|---|---|---|---|
+| ALL | `reqType` | Request type | Dropdown | course / portal / Course request / Portal problem | yes |  |  |  | yes |
+| COURSE | `learningItem` | Course name / learning item | Short text |  | yes |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| COURSE | `learningSource` | Platform / learning source | Dropdown | LinkedIn Learning / Internal course / Skillup Lounge / Instructor-led training session | yes |  |  |  | yes |
+| COURSE | `justification` | Business justification | Long text |  | yes |  |  | placeholder "Why do you need this course?" | yes |
+| ACCESS | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| ACCESS | `learningSource` | Platform / learning source | Dropdown | LinkedIn Learning / Internal course / Skillup Lounge / Instructor-led training session | yes |  |  |  | yes |
+| ACCESS | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| ACCESS | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
+| ENROL | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| ENROL | `learningSource` | Platform / learning source | Dropdown | LinkedIn Learning / Internal course / Skillup Lounge / Instructor-led training session | yes |  |  |  | yes |
+| ENROL | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| ENROL | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
+| CONTENT | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| CONTENT | `learningSource` | Platform / learning source | Dropdown | LinkedIn Learning / Internal course / Skillup Lounge / Instructor-led training session | yes |  |  |  | yes |
+| CONTENT | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| CONTENT | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
+| CERT | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| CERT | `learningSource` | Platform / learning source | Dropdown | LinkedIn Learning / Internal course / Skillup Lounge / Instructor-led training session | yes |  |  |  | yes |
+| CERT | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| CERT | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
+| SESSION | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| SESSION | `learningSource` | Platform / learning source | Dropdown | LinkedIn Learning / Internal course / Skillup Lounge / Instructor-led training session | yes |  |  |  | yes |
+| SESSION | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| SESSION | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
+| SESSION | `sessionAt` | Session date and time | Date and time |  | yes |  |  |  | yes |
 | REPORTS | `reportPeriod` | Report period | Dropdown | Last month / Last quarter / This year | no |  |  |  | yes |
+| REPORTS | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| REPORTS | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| REPORTS | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
+| FEEDBACK | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| FEEDBACK | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| FEEDBACK | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
+| OTHER | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| OTHER | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| OTHER | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
 
 #### IT and Support
 
 | Category | Key | Label | Type | Options | Required | Shown when | Default | Rules and hints | Custom |
 |---|---|---|---|---|---|---|---|---|---|
-| HW | `deviceType` | Device type | Dropdown | Laptop / Desktop / Monitor / Keyboard or mouse / Headset / Docking station / Other | yes |  |  |  | no |
-| HW | `assetTag` | Asset tag | Short text |  | sub not in [New asset request] | sub not in [New asset request] |  | pattern: Use the tag on the asset sticker, for example NPX-LT-0412. · Printed on the sticker under the device. · placeholder "NPX-LT-0412" | no |
-| HW | `errorMsg` | Error message or what you see | Short text |  | no | sub in [Laptop or desktop issue / Replacement or repair] |  | placeholder "e.g. Screen flickers, then goes black" | no |
-| HW | `impact` | Impact | Dropdown | Only me / My team / Many people | yes |  | Only me |  | no |
-| HW | `location` | Location | Dropdown | Mumbai HQ / Pune / Bengaluru / Remote | yes |  |  |  | no |
-| SW | `swName` | Software name | Short text |  | yes |  |  | placeholder "e.g. Postman" | no |
-| SW | `swVersion` | Version | Short text |  | no |  |  | placeholder "e.g. 11.2 or latest" | no |
-| SW | `justification` | Business justification | textarea |  | sub in [Install new software / Software licence request] | sub in [Install new software / Software licence request] |  |  | no |
-| SW | `assetTag` | Asset tag of the device | Short text |  | no |  |  | pattern: Use the tag on the asset sticker, for example NPX-LT-0412. · placeholder "NPX-LT-0412" | no |
-| ACC | `accSystem` | System | Dropdown | Shared drive / VPN / Jira / Confluence / GitHub / ERP (SAP) / Other | yes |  |  |  | no |
-| ACC | `folderPath` | Folder path | Short text |  | accSystem = Shared drive | accSystem = Shared drive |  | placeholder "\\fs01\Finance" | no |
-| ACC | `accessLevel` | Access level | Dropdown | Read / Write / Admin | yes |  |  | Admin also needs IT head approval. | no |
-| ACC | `duration` | Duration | Dropdown | 30 days / 90 days / Permanent | yes |  | 90 days |  | no |
-| ACC | `approver` | Approver | person |  | yes |  | my manager | Defaults to your manager. | no |
-| ACCT | `acctSystem` | Which sign-in | Dropdown | Windows sign-in / Microsoft 365 / SSO portal / Email mailbox / Other | yes |  |  |  | no |
-| ACCT | `username` | Username or email | Short text |  | no |  |  | placeholder "name@npstx.com" | no |
-| NET | `connType` | Connection type | Dropdown | Wi-Fi / LAN or ethernet / VPN | yes |  |  |  | no |
-| NET | `location` | Location | Dropdown | Mumbai HQ / Pune / Bengaluru / Remote | yes |  |  |  | no |
-| NET | `floor` | Floor | Short text |  | no |  |  | placeholder "e.g. 3" | no |
-| NET | `affected` | Who is affected | Dropdown | Only me / My team / Whole floor | yes |  | Only me |  | no |
-| EMAIL | `tool` | Tool | Dropdown | Outlook / Teams / Calendar / Distribution list / Shared mailbox | yes |  |  |  | no |
-| EMAIL | `mailboxName` | List or mailbox name | Short text |  | tool in [Distribution list / Shared mailbox] | tool in [Distribution list / Shared mailbox] |  | placeholder "e.g. qa-team@npstx.com" | no |
-| SEC | `incidentAt` | When did it happen | Date and time |  | yes |  |  |  | no |
-| SEC | `assetTag` | Affected device asset tag | Short text |  | no |  |  | pattern: Use the tag on the asset sticker, for example NPX-LT-0412. · placeholder "NPX-LT-0412" | no |
-| NJ | `njName` | New joiner name | Short text |  | yes |  |  |  | no |
-| NJ | `njDate` | Joining date | Date |  | yes |  |  | Pick today or a later date. | no |
-| NJ | `njRole` | Role and team | Short text |  | yes |  |  | placeholder "e.g. QA Engineer, Payments" | no |
-| NJ | `laptopType` | Laptop type | Dropdown | Standard / Developer / Designer | yes |  | Standard |  | no |
+| ALL | `related` | Related ticket | Short text |  | no |  |  | placeholder "e.g. IT-000123" | yes |
+| HW | `deviceType` | Device type | Dropdown | Laptop / Desktop / Monitor / Keyboard or mouse / Headset / Docking station / Other | yes |  |  |  | yes |
+| HW | `assetTag` | Asset tag | Short text |  | sub not in [New asset request] | sub not in [New asset request] |  | Printed on the sticker under the device. · placeholder "NPX-LT-0412" · Use the tag on the asset sticker, for example NPX-LT-0412. | yes |
+| HW | `errorMsg` | Error message or what you see | Short text |  | no | sub in [Laptop or desktop issue / Replacement or repair] |  | placeholder "e.g. Screen flickers, then goes black" | yes |
+| HW | `impact` | Impact | Dropdown | Only me / My team / Many people | yes |  | Only me |  | yes |
+| SW | `swName` | Software name | Short text |  | yes |  |  | placeholder "e.g. Postman" | yes |
+| SW | `swVersion` | Version | Short text |  | no |  |  | placeholder "e.g. 11.2 or latest" | yes |
+| SW | `justification` | Business justification | Long text |  | sub in [Install new software / Software licence request] | sub in [Install new software / Software licence request] |  |  | yes |
+| SW | `assetTag` | Asset tag of the device | Short text |  | no |  |  | placeholder "NPX-LT-0412" · Use the tag on the asset sticker, for example NPX-LT-0412. | yes |
+| ACC | `accSystem` | System | Dropdown | Shared drive / VPN / Jira / Confluence / GitHub / ERP (SAP) / Other | yes |  |  |  | yes |
+| ACC | `folderPath` | Folder path | Short text |  | System = Shared drive | System = Shared drive |  | placeholder "\\fs01\Finance" | yes |
+| ACC | `accessLevel` | Access level | Dropdown | Read / Write / Admin | yes |  |  | Admin also needs IT head approval. | yes |
+| ACC | `duration` | Duration | Dropdown | 30 days / 90 days / Permanent | yes |  | 90 days |  | yes |
+| ACC | `approver` | Approver | Person |  | yes |  | my manager | Defaults to your manager. | yes |
+| ACCT | `acctSystem` | Which sign-in | Dropdown | Windows sign-in / Microsoft 365 / SSO portal / Email mailbox / Other | yes |  |  |  | yes |
+| ACCT | `username` | Username or email | Short text |  | no |  |  | placeholder "name@npstx.com" | yes |
+| NET | `connType` | Connection type | Dropdown | Wi-Fi / LAN or ethernet / VPN | yes |  |  |  | yes |
+| NET | `floor` | Floor | Short text |  | no |  |  | placeholder "e.g. 3" | yes |
+| NET | `affected` | Who is affected | Dropdown | Only me / My team / Whole floor | yes |  | Only me |  | yes |
+| EMAIL | `tool` | Tool | Dropdown | Outlook / Teams / Calendar / Distribution list / Shared mailbox | yes |  |  |  | yes |
+| EMAIL | `mailboxName` | List or mailbox name | Short text |  | Tool in [Distribution list / Shared mailbox] | Tool in [Distribution list / Shared mailbox] |  | placeholder "e.g. qa-team@npstx.com" | yes |
+| SEC | `incidentAt` | When did it happen | Date and time |  | yes |  |  |  | yes |
+| SEC | `assetTag` | Affected device asset tag | Short text |  | no |  |  | placeholder "NPX-LT-0412" · Use the tag on the asset sticker, for example NPX-LT-0412. | yes |
+| NJ | `njName` | New joiner name | Short text |  | yes |  |  |  | yes |
+| NJ | `njDate` | Joining date | Date |  | yes |  |  | Pick today or a later date. | yes |
+| NJ | `njRole` | Role and team | Short text |  | yes |  |  | placeholder "e.g. QA Engineer, Payments" | yes |
+| NJ | `laptopType` | Laptop type | Dropdown | Standard / Developer / Designer | yes |  | Standard |  | yes |
 
 #### Admin Desk
 
 | Category | Key | Label | Type | Options | Required | Shown when | Default | Rules and hints | Custom |
 |---|---|---|---|---|---|---|---|---|---|
-| FAC | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | no |
-| FAC | `floor` | Floor | Short text |  | yes |  |  | placeholder "e.g. 5" | no |
-| FAC | `spot` | Exact location | Short text |  | yes |  |  | placeholder "e.g. Near meeting room Everest" | no |
-| FAC | `urgency` | Urgency | Dropdown | Can wait / Today / Immediately (safety risk) | yes |  | Today | Sets the suggested priority. | no |
-| SEAT | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | no |
-| SEAT | `floor` | Preferred floor | Short text |  | no |  |  | placeholder "e.g. 4" | no |
-| SEAT | `zone` | Team or zone | Short text |  | no |  |  | placeholder "e.g. Near the QA team" | no |
-| SEAT | `neededFrom` | Needed from | Date |  | yes |  |  | Pick today or a later date. | no |
-| TRAVEL | `fromCity` | From | Short text |  | yes |  |  | placeholder "e.g. Mumbai" | no |
-| TRAVEL | `toCity` | To | Short text |  | yes |  |  | placeholder "e.g. Bengaluru" | no |
-| TRAVEL | `departDate` | Departure date | Date |  | yes |  |  | Pick today or a later date. | no |
-| TRAVEL | `returnDate` | Return date | Date |  | no |  |  | Return date must be on or after the departure date. | no |
-| TRAVEL | `purpose` | Purpose | Dropdown | Client visit / Internal meeting / Training / Conference | yes |  |  |  | no |
-| TRAVEL | `travellers` | Travellers | Number |  | yes |  | 1 | min 1 | no |
-| TRAVEL | `approver` | Approver | person |  | yes |  | my manager | Defaults to your manager. | no |
-| TRANS | `location` | Location | Dropdown | Mumbai HQ / Pune / Bengaluru / Remote | yes |  |  |  | no |
-| TRANS | `vehicleNo` | Vehicle registration | Short text |  | sub = Parking slot | sub = Parking slot |  | pattern: Use the registration format, for example MH 02 AB 1234. · placeholder "MH 02 AB 1234" | no |
-| TRANS | `shiftTime` | Shift or drop time | Short text |  | no | sub filled and sub ≠ Parking slot |  | placeholder "e.g. 22:30" | no |
-| STAT | `item` | Item | Short text |  | yes |  |  | placeholder "e.g. A4 notebooks" | no |
-| STAT | `qty` | Quantity | Number |  | yes |  | 1 | min 1 | no |
-| STAT | `building` | Deliver to | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | no |
-| IDC | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | no |
-| IDC | `cardNo` | Card number | Short text |  | no | sub filled and sub ≠ New ID card |  | placeholder "Printed on the back" | no |
-| IDC | `area` | Restricted area | Short text |  | sub = Access to a restricted area | sub = Access to a restricted area |  | placeholder "e.g. Server room, Tower A" | no |
-| VIS | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | no |
-| VIS | `visitDate` | Date | Date |  | yes |  |  | Pick today or a later date. | no |
-| VIS | `visitorNames` | Visitor names | Short text |  | sub = Visitor pass | sub = Visitor pass |  | placeholder "Comma separated" | no |
-| COUR | `recipient` | Recipient name | Short text |  | yes |  |  |  | no |
-| COUR | `destCity` | Destination city | Short text |  | yes |  |  |  | no |
-| COUR | `weightKg` | Approx. weight (kg) | Number |  | no |  |  | min 0 | no |
-| COUR | `dispatchBy` | Dispatch by | Date |  | no |  |  | Pick today or a later date. | no |
-| HK | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | no |
-| HK | `floor` | Floor | Short text |  | yes |  |  | placeholder "e.g. 4" | no |
-| HK | `spot` | Exact location | Short text |  | no |  |  | placeholder "e.g. Pantry near lifts" | no |
-| PUR | `itemService` | Item or service | Short text |  | yes |  |  |  | no |
-| PUR | `cost` | Estimated cost (₹) | Number |  | yes |  |  | min 1 | no |
-| PUR | `vendor` | Preferred vendor | Short text |  | no |  |  | placeholder "Optional" | no |
-| PUR | `justification` | Business justification | textarea |  | yes |  |  |  | no |
-| PUR | `neededBy` | Needed by | Date |  | no |  |  | Pick today or a later date. | no |
+| ALL | `related` | Related ticket | Short text |  | no |  |  | placeholder "e.g. ADM-000123" | yes |
+| FAC | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | yes |
+| FAC | `floor` | Floor | Short text |  | yes |  |  | placeholder "e.g. 5" | yes |
+| FAC | `spot` | Exact location | Short text |  | yes |  |  | placeholder "e.g. Near meeting room Everest" | yes |
+| FAC | `urgency` | Urgency | Dropdown | Can wait / Today / Immediately (safety risk) | yes |  | Today | Sets the priority for this request automatically. | yes |
+| SEAT | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | yes |
+| SEAT | `floor` | Preferred floor | Short text |  | no |  |  | placeholder "e.g. 4" | yes |
+| SEAT | `zone` | Team or zone | Short text |  | no |  |  | placeholder "e.g. Near the QA team" | yes |
+| SEAT | `neededFrom` | Needed from | Date |  | yes |  |  | Pick today or a later date. | yes |
+| TRAVEL | `fromCity` | From | Short text |  | yes |  |  | placeholder "e.g. Mumbai" | yes |
+| TRAVEL | `toCity` | To | Short text |  | yes |  |  | placeholder "e.g. Bengaluru" | yes |
+| TRAVEL | `departDate` | Departure date | Date |  | yes |  |  | Pick today or a later date. | yes |
+| TRAVEL | `returnDate` | Return date | Date |  | no |  |  | Return date must be on or after the departure date. | yes |
+| TRAVEL | `purpose` | Purpose | Dropdown | Client visit / Internal meeting / Training / Conference | yes |  |  |  | yes |
+| TRAVEL | `travellers` | Travellers | Number |  | yes |  | 1 | min 1 | yes |
+| TRAVEL | `approver` | Approver | Person |  | yes |  | my manager | Defaults to your manager. | yes |
+| TRANS | `vehicleNo` | Vehicle registration | Short text |  | sub = Parking slot | sub = Parking slot |  | placeholder "MH 02 AB 1234" · Use the registration format, for example MH 02 AB 1234. | yes |
+| TRANS | `shiftTime` | Shift or drop time | Short text |  | no | sub set and sub ≠ Parking slot |  | placeholder "e.g. 22:30" | yes |
+| STAT | `item` | Item | Short text |  | yes |  |  | placeholder "e.g. A4 notebooks" | yes |
+| STAT | `qty` | Quantity | Number |  | yes |  | 1 | min 1 | yes |
+| STAT | `building` | Deliver to | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | yes |
+| IDC | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | yes |
+| IDC | `cardNo` | Card number | Short text |  | no | sub set and sub ≠ New ID card |  | placeholder "Printed on the back" | yes |
+| IDC | `area` | Restricted area | Short text |  | sub = Access to a restricted area | sub = Access to a restricted area |  | placeholder "e.g. Server room, Tower A" | yes |
+| VIS | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | yes |
+| VIS | `visitDate` | Date | Date |  | yes |  |  | Pick today or a later date. | yes |
+| VIS | `visitorNames` | Visitor names | Short text |  | sub = Visitor pass | sub = Visitor pass |  | placeholder "Comma separated" | yes |
+| COUR | `recipient` | Recipient name | Short text |  | yes |  |  |  | yes |
+| COUR | `destCity` | Destination city | Short text |  | yes |  |  |  | yes |
+| COUR | `weightKg` | Approx. weight (kg) | Number |  | no |  |  | min 0 | yes |
+| COUR | `dispatchBy` | Dispatch by | Date |  | no |  |  | Pick today or a later date. | yes |
+| HK | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | yes |
+| HK | `floor` | Floor | Short text |  | yes |  |  | placeholder "e.g. 4" | yes |
+| HK | `spot` | Exact location | Short text |  | no |  |  | placeholder "e.g. Pantry near lifts" | yes |
+| PUR | `itemService` | Item or service | Short text |  | yes |  |  |  | yes |
+| PUR | `cost` | Estimated cost (₹) | Number |  | yes |  |  | min 1 | yes |
+| PUR | `vendor` | Preferred vendor | Short text |  | no |  |  | placeholder "Optional" | yes |
+| PUR | `justification` | Business justification | Long text |  | yes |  |  |  | yes |
+| PUR | `neededBy` | Needed by | Date |  | no |  |  | Pick today or a later date. | yes |
 
 #### Salesforce
 
 | Category | Key | Label | Type | Options | Required | Shown when | Default | Rules and hints | Custom |
 |---|---|---|---|---|---|---|---|---|---|
+| ACCESS | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| ACCESS | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| ACCESS | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| DATA | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| DATA | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| DATA | `record` | Record link or ID | Short text |  | yes |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| REPORTS | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| REPORTS | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| REPORTS | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| LEADS | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| LEADS | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| LEADS | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| INTEG | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| INTEG | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| INTEG | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| ENH | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| ENH | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| ENH | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| ENH | `impact` | Business need and impact | Long text |  | yes |  |  | placeholder "Who needs it, and what it unblocks" | yes |
 | DEFECT | `errorAt` | When did the error happen? | Date and time |  | no |  |  |  | yes |
+| DEFECT | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| DEFECT | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| DEFECT | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| HOWTO | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| HOWTO | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| HOWTO | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| OTHER | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| OTHER | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| OTHER | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
 
-HR, L&D and Salesforce core fields with their own keys (stored in `tickets.fields`): `location` (Location), `requestType` (Request type), `learningSource` (Platform / learning source), `learningItem` (Course name / learning item), `sessionAt` (Session date and time), `justification` (Business justification), `problem` (Problem details), `device` (Device and browser), `account` (Account name), `oppId` (Opportunity ID), `record` (Record link or ID), `impact` (Business need and impact).
+Core `location` and derived L&D `requestType`, plus every custom field key, are stored in `tickets.fields`; key labels come from the `fieldLabels` setting. A custom field can be deactivated or removed without changing the ticket history.
 
 ### 6.3 Statuses
 
@@ -1131,7 +1189,7 @@ See the diagrams and mapping tables in 5.3. Transitions a worker may pick:
 
 Salesforce uses entitlement milestones in Salesforce; the shared table is only a fallback for display. Rules: Pause the clock while waiting for the employee (on); Count business hours only (on); Email the category lead on response breach (on).
 
-**v0.3:** priority is **not chosen in the raise form**; a priority sent by the client is ignored and the category default applies (the Admin Desk urgency mapping and the AI voice assist may still raise it). `PRIORITY_VISIBLE_TO_REQUESTER` (default **true**) controls whether plain requesters see priority in tables, filters, detail and the By-priority chart. The values above are the **v1** targets; an admin edit appends a new SLA version (§5.5) and each ticket uses the version bound when it was raised. **Fact** (**TC**: the default values)
+**v0.3:** priority is **not chosen in the raise form**; a priority sent by the client is ignored and the category default applies (the Admin Desk urgency mapping and the AI voice assist may still raise it). Priority is operational-only and `PRIORITY_VISIBLE_TO_REQUESTER` is fixed **false**: the server redacts it from requesters, My tickets, Following, History and search, rejects `pri` filters and `sort=pri` in hidden views, and never sends priority-change notifications to requesters. The current assignee, queue members, category lead/owner, the approver whose step is pending and HD admins see it on tickets they operate; auditors see it only in audit records. The By-priority chart follows the same operational-overview rule. The values above are the **v1** targets; an admin edit appends a new SLA version (§5.5) and each ticket uses the version bound when it was raised. **Fact** (**TC**: the default values)
 
 ### 6.5 Escalation ladders
 
@@ -1754,7 +1812,7 @@ Base path `/api`. JSON unless stated. Every route needs `Authorization: Bearer <
 | POST | `/tickets/:key/escalate` | `{reason}` | canWork |
 | POST | `/tickets/:key/close` | `{to, response?, message}` | canWork |
 | POST | `/tickets/:key/reopen` | `{note}` | Requester |
-| POST | `/tickets/:key/cancel` | `{note?}` | Requester (L&D-style) |
+| POST | `/tickets/:key/cancel` | `{note?}` | Requester (L&D-style or HR; HR requires `note`) |
 | POST | `/tickets/:key/confirm` | Confirm resolution | Requester |
 | POST | `/tickets/:key/follow` | Follow | canView |
 | POST | `/tickets/:key/followers` | `{userId, relation: FOLLOWER|CC}` | canAddPeople |
@@ -2095,7 +2153,7 @@ Format: **As a** role, **I want** …, **so that** …; acceptance criteria are 
 | Queue | Shared assignee (for example IT Service Desk queue) |
 | Employee status | One of Open, In Progress, Pending Input, Resolved, Rejected, Cancelled |
 | L&D-style lifecycle | Resolve → requester confirms → Closed, with Cancel and Reopen (L&D, IT, Admin Desk) |
-| Closing response | Resolved, Rejected, Cancelled or Duplicate when HR or Salesforce close a ticket |
+| Closing response | Resolved, Rejected, Cancelled or Duplicate when HR or Salesforce close a ticket; requester cancellation of an open HR ticket records Closed · Cancelled |
 | SLA | First-response and resolution targets per priority |
 | Escalation ladder | Levels L1–L3 triggered at a share of resolution time |
 | Approval chain | Ordered approval steps (manager, L&D, IT head, Admin head) |
@@ -2152,7 +2210,7 @@ Format: **As a** role, **I want** …, **so that** …; acceptance criteria are 
 | 14 | History section headers wrap on narrow screens | The mock overflowed by ~50 px at 400 px on History; fixed so the 400 px rule holds |
 | 15 | Fonts load from Google Fonts like the mock; where they are blocked (as in the test sandbox) system fonts are used | Same files as the mock |
 | 16 | The "Following / CC'd" sub-nav tab is removed | v0.3 removes the redundant entry point; the Dashboard button and the `/following` route remain |
-| 17 | The raise form has no priority control | v0.3: priority is assigned internally (category default, Admin urgency mapping or AI voice) and stays visible to workers |
+| 17 | The raise form has no priority control | v0.3: priority is assigned internally (category default, Admin urgency mapping or AI voice) and stays internal; requesters never see it |
 | 18 | SLA targets are versioned; an admin edit appends a version instead of overwriting | v0.3: tickets keep the targets in force when they were raised |
 | 19 | Manager approval is a per-category toggle; the SLA clock starts at the last approval | v0.3 |
 | 20 | The dashboard has 14 cards (no "Total", no SLA-compliance) and every number comes from one `metrics()` definition | v0.3 |
@@ -2187,14 +2245,14 @@ Not verified in this environment (honest status):
 | 15 | Approval chains (for example finance step for purchases above a limit) | Admin head, finance | Mock chains (5.4) |
 | 16 | Attendance cut-off hour for "absent today" (default 11:00 IST, `ATTENDANCE_CUTOFF_HOUR_IST`) | HR ops | 11:00 IST |
 | 17 | Absence cover: what happens when nobody is available (default: keep the lead, alert HD admins, list as Unattended) and whether queues may be covered | Helpdesk owners | Never widen queues; Unattended fallback |
-| 18 | `PRIORITY_VISIBLE_TO_REQUESTER` — may plain requesters see priority in tables, filters, detail and the By-priority chart? | Helpdesk owners | true |
+| 18 | Priority visibility — decided: operational-only; requesters never see it, auditors see it only in audit records | Helpdesk owners | false |
 | 19 | SLA-version coalescing window for same-cell edits (default 60 s, only before any ticket is raised on the new version) | HR ops | 60 s |
 
 ---
 
 ## Appendix A. Inventory of the v2 mock
 
-Generated from `db/seed/seed-data.json` and `db/seed/helpdesk-config.json` (extracted from the mock's source). Counts: 21 people, 7 queues, 46 tickets, 50 FAQs, 25 notifications, 48 categories, 72 form fields, 7 AI speech samples, 56 AI keyword rules.
+Generated from `db/seed/seed-data.json` and `db/seed/helpdesk-config.json` (extracted from the mock's source). Counts: 21 people, 7 queues, 46 tickets, 50 FAQs, 25 notifications, 48 categories, 133 form fields, 7 AI speech samples, 56 AI keyword rules.
 
 ### A.1 People and queues
 

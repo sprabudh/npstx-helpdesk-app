@@ -6,7 +6,7 @@ import { Icon } from '../../lib/icons';
 import { useUi } from '../../store/ui';
 
 export const HdBadge = ({ hd }: { hd: string }) => <span className={`hd hd-${hd}`}>{HDL[hd]}</span>;
-export const PriFlag = ({ p }: { p: string }) => (
+export const PriFlag = ({ p }: { p: string | null | undefined }) => !p ? null : (
   <span className={`pri pri-${p}`}>
     <Icon n="flag" s={13} />
     {p}

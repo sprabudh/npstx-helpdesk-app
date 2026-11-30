@@ -18,7 +18,6 @@ const CARDS: [Hd, string, string, string][] = [
   ['SF', 'cloud', 'Salesforce helpdesk', 'Access, data, reports, opportunities setup. Creates a Case in Salesforce'],
 ];
 const SCHEMA_HDS = ['IT', 'ADM'];
-const NEED_SRC = ['CONTENT', 'CERT', 'SESSION', 'ACCESS', 'ENROL'];
 const FILE_OK = /\.(pdf|png|jpe?g|gif|docx?|xlsx?|pptx?|txt|csv)$/i;
 const URGENCY_PRI: Record<string, string> = { 'Can wait': 'Low', Today: 'Medium', 'Immediately (safety risk)': 'High' };
 const AI_ERR: Record<string, [string, string]> = {
@@ -58,7 +57,7 @@ function newForm(hd: Hd, cat: string | null | undefined, me: Me, cfg: Config, pr
   const f: Vals = { cat: cat || '', sub: '', title: '', desc: '', location: me.location || 'Mumbai HQ', mgrCc: true, pri: hd === 'HR' ? '' : 'Medium', reqType: cat === 'COURSE' ? 'course' : cat ? 'portal' : '' };
   if (hd === 'HR' && c) { f.pri = c.defaultPriority; f.mgrCc = !c.confidential; }
   if (SCHEMA_HDS.includes(hd)) { f.pri = ''; f.mgrCc = false; if (c) applyDefaults(hd, c, f, me, cfg); }
-  else if (c) applyCustomDefaults(cfg, hd, c, f);
+  else if (c) applyCustomDefaults(cfg, hd, c, f, me);
   if (pre) Object.entries(pre).forEach(([k, v]) => v && (f[k] = v));
   return f;
 }
@@ -67,11 +66,13 @@ function applyDefaults(hd: string, c: Category, f: Vals, me: Me, cfg: Config) {
   cfg.formFields.filter((x) => x.helpdesk === hd && x.categoryKey === c.key && !x.custom).forEach((x) => {
     if (x.defaultValue && !f[x.key]) f[x.key] = x.defaultValue === 'mgr' ? me.managerId || '' : x.defaultValue;
   });
-  applyCustomDefaults(cfg, hd, c, f);
+  applyCustomDefaults(cfg, hd, c, f, me);
 }
-function applyCustomDefaults(cfg: Config, hd: string, c: Category, f: Vals) {
-  cfg.formFields.filter((x) => x.helpdesk === hd && x.categoryKey === c.key && x.custom && x.active && x.defaultValue && !f[x.key] && isShown(x, f)).forEach((x) => {
-    f[x.key] = x.defaultValue!;
+function applyCustomDefaults(cfg: Config, hd: string, c: Category, f: Vals, me?: Me) {
+  const fields = cfg.formFields.filter((x) => x.helpdesk === hd && x.custom && x.active && (x.categoryKey === c.key || x.categoryKey === 'ALL'));
+  fields.forEach((x) => {
+    if (!x.defaultValue || f[x.key] || !isShown(x, f)) return;
+    f[x.key] = x.defaultValue === 'mgr' ? me?.managerId || '' : x.defaultValue;
   });
 }
 
@@ -138,8 +139,9 @@ function DrawerInner({ init, me, cfg }: { init: DrawerState; me: Me; cfg: Config
 
   const cats = (hd: string) => cfg.categories.filter((c) => c.helpdesk === hd);
   const catOf = (hd: string | null, k: string) => cfg.categories.find((c) => c.helpdesk === hd && c.key === k);
-  const schemaOf = (hd: string, cat: string) => cfg.formFields.filter((x) => x.helpdesk === hd && x.categoryKey === cat && !x.custom).sort((a, b) => a.sortOrder - b.sortOrder);
+  const globalOf = (hd: string) => cfg.formFields.filter((x) => x.helpdesk === hd && x.categoryKey === 'ALL' && x.custom && x.active).sort((a, b) => a.sortOrder - b.sortOrder);
   const extraOf = (hd: string, cat: string) => cfg.formFields.filter((x) => x.helpdesk === hd && x.categoryKey === cat && x.custom && x.active).sort((a, b) => a.sortOrder - b.sortOrder);
+  const allCustom = (hd: string, cat: string) => [...globalOf(hd), ...extraOf(hd, cat)].filter((x, i, a) => a.findIndex((y) => y.id === x.id) === i);
 
   // ---------- field changes ----------
   const setF = (k: string, val: any) =>
@@ -151,7 +153,7 @@ function DrawerInner({ init, me, cfg }: { init: DrawerState; me: Me; cfg: Config
       delete ai.filled[k];
       if (k === 'cat') {
         f.sub = '';
-        for (const x of cfg.formFields.filter((x) => x.helpdesk === o.hd && x.categoryKey !== val && x.custom)) delete f[x.key];
+        for (const x of cfg.formFields.filter((x) => x.helpdesk === o.hd && x.categoryKey !== val && x.categoryKey !== 'ALL' && x.custom)) delete f[x.key];
         const c = catOf(o.hd, val);
         if (o.hd === 'HR' && c) { f.pri = c.defaultPriority; f.mgrCc = !c.confidential; }
         if (o.hd && SCHEMA_HDS.includes(o.hd) && c) applyDefaults(o.hd, c, f, me, cfg);
@@ -189,7 +191,8 @@ function DrawerInner({ init, me, cfg }: { init: DrawerState; me: Me; cfg: Config
       : x.type === 'person' ? dsel(x.key, (cfg.managers ?? []).map((m) => [m.id, m.name] as [string, string]), 'Select a manager')
       : x.type === 'textarea' ? area(x.key, 3, x.placeholder ?? '')
       : inp(x.key, x.placeholder ?? '', x.type || 'text', x.min != null ? { min: x.min } : {});
-  const extraFields = (hd: string, cat: string) => extraOf(hd, cat).filter((x) => isShown(x, d.f)).map((x) => <F d={d} onUndo={undo} key={x.key} id={x.key} label={x.label} req={isRequired(x, d.f)} hint={x.hint ?? undefined}>{ctl(x)}</F>);
+  const fieldInputs = (list: FormField[]) => list.filter((x) => isShown(x, d.f)).map((x) => <F d={d} onUndo={undo} key={x.key} id={x.key} label={x.label} req={isRequired(x, d.f)} hint={x.hint ?? undefined}>{ctl(x)}</F>);
+  const extraFields = (hd: string, cat: string) => fieldInputs(allCustom(hd, cat).filter((x) => !(hd === 'LND' && x.key === 'reqType')));
 
   // ---------- common tail ----------
   const ccPeople = (people ?? []).filter((p) => !d.cc.includes(p.id) && p.id !== me.managerId);
@@ -214,8 +217,8 @@ function DrawerInner({ init, me, cfg }: { init: DrawerState; me: Me; cfg: Config
   );
   const ccBlock = (
     <div className="fld">
-      <label>{d.hd === 'HR' ? 'Manager CC and followers' : 'CC colleagues'}</label>{d.ai.filled.cc && <AiChip k="cc" onUndo={undo} />}
-      {d.hd === 'HR' && me.managerId && <label className="check"><input type="checkbox" id="d-mgrCc" checked={!!d.f.mgrCc} onChange={(e) => setF('mgrCc', e.target.checked)} />CC my manager ({me.managerName})</label>}
+      <label>Manager CC and followers</label>{d.ai.filled.cc && <AiChip k="cc" onUndo={undo} />}
+      {me.managerId && <label className="check"><input type="checkbox" id="d-mgrCc" checked={!!d.f.mgrCc} onChange={(e) => setF('mgrCc', e.target.checked)} />CC my manager ({me.managerName})</label>}
       <div className="fsel">
         <select className="in" id="d-ccpick" aria-label="Add a colleague" value={ccPick} onChange={(e) => setCcPick(e.target.value)}><option value="">Add a colleague…</option>{ccPeople.map((x) => <option key={x.id} value={x.id}>{x.name} · {x.dept}</option>)}</select>
         <button className="btn sm" onClick={() => (ccPick ? (setD((o) => ({ ...o, cc: [...o.cc, ccPick] })), setCcPick('')) : toast('Pick a colleague first'))}>Add</button>
@@ -234,7 +237,14 @@ function DrawerInner({ init, me, cfg }: { init: DrawerState; me: Me; cfg: Config
       {d.files.length > 0 && <div className="files">{d.files.map((x, i) => <span key={i} className="file"><Icon n="file" s={13} />{x.name} <span className="muted">{sizeLabel(x.size)}</span><button className="linkbtn" style={{ textDecoration: 'none' }} aria-label="Remove" onClick={() => setD((o) => ({ ...o, files: o.files.filter((_, j) => j !== i) }))}><Icon n="x" s={12} /></button></span>)}</div>}
     </F>
   );
-  const commonTail = <>{titleDesc}{ccBlock}{filesBlock}</>;
+  const commonTail = (
+    <>
+      {titleDesc}
+      <F d={d} onUndo={undo} id="location" label="Location" req={d.hd === 'HR'}>{dsel('location', cfg.locations, 'Select location')}</F>
+      {ccBlock}
+      {filesBlock}
+    </>
+  );
 
   // ---------- forms ----------
   const apprNote = (c: Category | undefined) => {
@@ -257,8 +267,7 @@ function DrawerInner({ init, me, cfg }: { init: DrawerState; me: Me; cfg: Config
         {c?.confidential && <div className="note conf"><Icon n="lock" s={15} /><p><b>Confidential category.</b> Only you, the assigned agent, the category lead and people you add can see this ticket.{c.restricted ? ' Grievance tickets are restricted further to the HR head.' : ''} Your manager is not CC'd unless you tick the box below.</p></div>}
         {titleDesc}
         {extraFields('HR', d.f.cat)}
-        <F d={d} onUndo={undo} id="location" label="Location" req>{dsel('location', cfg.locations, 'Select location')}</F>
-        {ccBlock}{filesBlock}
+        {commonTail}
       </>
     );
   };
@@ -266,29 +275,17 @@ function DrawerInner({ init, me, cfg }: { init: DrawerState; me: Me; cfg: Config
     const course = d.f.reqType === 'course';
     const list = cats('LND').filter((c) => c.active && (course ? c.requestType === 'course' : d.f.reqType === 'portal' ? c.requestType !== 'course' : false));
     const c = catOf('LND', d.f.cat);
-    const needSrc = course || NEED_SRC.includes(d.f.cat);
+    const reqTypeField = globalOf('LND').find((x) => x.key === 'reqType');
     const lreq = (v: string) => setD((o) => { const err = { ...o.err }; delete err.reqType; return { ...o, f: { ...o.f, reqType: v, cat: v === 'course' ? 'COURSE' : '', sub: '' }, err }; });
     return (
       <>
-        <F d={d} onUndo={undo} id="reqType" label="Request type" req hint="Course requests need approval before work starts. Portal problems go straight to the support queue.">
+        <F d={d} onUndo={undo} id="reqType" label={reqTypeField?.label ?? 'Request type'} req={reqTypeField ? isRequired(reqTypeField, d.f) : true} hint="Course requests need approval before work starts. Portal problems go straight to the support queue.">
           <div className="seg"><button id="d-reqType" className={course ? 'on' : ''} onClick={() => lreq('course')}>Course request</button><button className={d.f.reqType === 'portal' ? 'on' : ''} onClick={() => lreq('portal')}>Portal problem</button></div>
         </F>
         {d.f.reqType && <F d={d} onUndo={undo} id="cat" label="Category" req>{dsel('cat', list.map((x) => [x.key, x.name]), 'Select a category')}</F>}
         {c && <F d={d} onUndo={undo} id="sub" label="Sub-category" req>{dsel('sub', c.subs, 'Select a sub-category')}</F>}
         {c && (
           <>
-            <div className="row2">
-              {needSrc && <F d={d} onUndo={undo} id="learningSource" label="Platform / learning source" req>{dsel('learningSource', cfg.learningSources, 'Select')}</F>}
-              <F d={d} onUndo={undo} id="learningItem" label="Course name / learning item" req={course || needSrc}>{inp('learningItem', 'e.g. Kubernetes Essentials')}</F>
-            </div>
-            {d.f.cat === 'SESSION' && <F d={d} onUndo={undo} id="sessionAt" label="Session date and time" req>{inp('sessionAt', '', 'datetime-local')}</F>}
-            {course && <F d={d} onUndo={undo} id="justification" label="Business justification" req>{area('justification', 2, 'Why do you need this course?')}</F>}
-            {!course && (
-              <>
-                <F d={d} onUndo={undo} id="problem" label="Problem details" req>{area('problem', 2, 'Page, error message, steps to repeat')}</F>
-                <F d={d} onUndo={undo} id="device" label="Device and browser">{inp('device', 'e.g. Chrome 130 · Windows 11')}</F>
-              </>
-            )}
             {extraFields('LND', d.f.cat)}
             {d.f.cat === 'SESSION' && <div className="note info"><Icon n="info" s={15} /><p>Sessions within the next two days are handled first.</p></div>}
             {apprNote(c)}
@@ -310,12 +307,6 @@ function DrawerInner({ init, me, cfg }: { init: DrawerState; me: Me; cfg: Config
         </div>
         {c && (
           <>
-            <div className="row2">
-              <F d={d} onUndo={undo} id="account" label="Account name">{inp('account', 'e.g. Kestrel Logistics Pvt Ltd')}</F>
-              <F d={d} onUndo={undo} id="oppId" label="Opportunity ID">{inp('oppId', '006… (15 or 18 characters)')}</F>
-            </div>
-            <F d={d} onUndo={undo} id="record" label="Record link or ID" req={c.needsRecord} hint={c.needsRecord ? 'Required for data and record changes.' : ''}>{inp('record', 'Paste the Salesforce record URL or ID')}</F>
-            {c.needsImpact && <F d={d} onUndo={undo} id="impact" label="Business need and impact" req>{area('impact', 2, 'Who needs it, and what it unblocks')}</F>}
             {extraFields('SF', d.f.cat)}
             <div className="note info"><Icon n="users" s={15} /><p>Assignment rule routes this type to <b>{c.ownerName ?? c.queueName ?? c.leadName}</b>.</p></div>
             {commonTail}
@@ -326,7 +317,6 @@ function DrawerInner({ init, me, cfg }: { init: DrawerState; me: Me; cfg: Config
   };
   const schemaForm = (hd: Hd) => {
     const c = catOf(hd, d.f.cat);
-    const sch = c ? schemaOf(hd, c.key) : [];
     return (
       <>
         <F d={d} onUndo={undo} id="cat" label="Category" req>{dsel('cat', cats(hd).filter((x) => x.active).map((x) => [x.key, x.name]), 'Select a category')}</F>
@@ -334,7 +324,6 @@ function DrawerInner({ init, me, cfg }: { init: DrawerState; me: Me; cfg: Config
         {c && <div className="note info"><Icon n="users" s={15} /><p>Routes to <b>{c.queueId ? c.queueName : c.leadName}</b>{c.queueId ? ` (category lead ${c.leadName})` : ' (category lead)'} · {slaText(cfg, d.f.pri || c.defaultPriority || 'Medium', hd, c)} <mark className="tc">TC</mark>. {c.reopenAllowed !== false ? 'You can reopen within 7 days of resolution.' : 'This category does not allow reopening.'}</p></div>}
         {c?.confidential && <div className="note conf"><Icon n="lock" s={15} /><p><b>Confidential category.</b> Only you, IT security, the IT head and helpdesk admins can see this ticket. Do not forward suspicious emails to colleagues.</p></div>}
         {apprNote(c)}
-        {sch.filter((x) => isShown(x, d.f)).map((x) => <F d={d} onUndo={undo} key={x.key} id={x.key} label={x.label} req={isRequired(x, d.f)} hint={x.hint ?? undefined}>{ctl(x)}</F>)}
         {c && extraFields(hd, d.f.cat)}
         {c && commonTail}
       </>
@@ -400,7 +389,7 @@ function DrawerInner({ init, me, cfg }: { init: DrawerState; me: Me; cfg: Config
         r.cc.forEach((id) => { if (hd === 'HR' && id === me.managerId) { f.mgrCc = true; return; } if (!cc.includes(id)) cc.push(id); });
         a.filled.cc = 1;
       }
-      const reqEmpty = SCHEMA_HDS.includes(hd!) ? schemaOf(hd!, f.cat).filter((x) => isShown(x, f) && isRequired(x, f) && !f[x.key]).map((x) => x.key) : [];
+      const reqEmpty = allCustom(hd!, f.cat).filter((x) => isShown(x, f) && isRequired(x, f) && !f[x.key]).map((x) => x.key);
       a.unsure = [...new Set([...r.unsure, ...reqEmpty])];
       a.st = 'filled';
       a.used = true;
@@ -557,36 +546,16 @@ function DrawerInner({ init, me, cfg }: { init: DrawerState; me: Me; cfg: Config
     const req = (k: string, m?: string) => { if (!String(f[k] ?? '').trim()) err[k] = m || 'This field is required.'; };
     req('cat', 'Choose a category.'); req('sub', 'Choose a sub-category.'); req('title', 'Add a short title.'); req('desc', 'Describe the issue.');
     if (hd === 'HR') req('location');
-    for (const x of extraOf(hd, f.cat)) {
+    const today = isoDate(me.now);
+    for (const x of allCustom(hd, f.cat)) {
       if (!isShown(x, f)) continue;
       const v = String(f[x.key] ?? '').trim();
       if (!v) { if (isRequired(x, f)) err[x.key] = 'This field is required.'; continue; }
       if (x.pattern && !new RegExp(x.pattern, x.patternFlags ?? '').test(v)) err[x.key] = x.patternMessage ?? 'Check this value.';
       else if (x.min != null && Number(v) < x.min) err[x.key] = `Enter ${x.min} or more.`;
+      else if (x.validation?.notPast && v.slice(0, 10) < today) err[x.key] = x.validation.message;
+      else if (x.validation?.gteField && f[x.validation.gteField] && v < String(f[x.validation.gteField])) err[x.key] = x.validation.message;
       else if (x.type === 'select' && x.options?.length && !x.options.includes(v)) err[x.key] = 'Pick one of the options.';
-    }
-    if (hd === 'LND') {
-      if (!f.reqType) err.reqType = 'Choose a request type.';
-      if (f.reqType === 'course') { req('learningSource'); req('learningItem'); req('justification', 'Explain why you need this course.'); }
-      else if (f.cat) { req('problem', 'Describe the page, error and steps.'); if (NEED_SRC.includes(f.cat)) req('learningSource'); if (f.cat === 'SESSION') req('sessionAt', 'Add the session date and time.'); }
-    }
-    if (hd === 'SF') {
-      const c = catOf('SF', f.cat);
-      if (c?.needsRecord) req('record', 'Add the record link or ID.');
-      if (c?.needsImpact) req('impact', 'Describe the business need and impact.');
-      if (f.oppId && !/^006[A-Za-z0-9]{12}([A-Za-z0-9]{3})?$/.test(String(f.oppId).trim())) err.oppId = 'Opportunity IDs start with 006 and have 15 or 18 characters.';
-    }
-    if (SCHEMA_HDS.includes(hd)) {
-      const today = isoDate(me.now);
-      schemaOf(hd, f.cat).forEach((x) => {
-        if (!isShown(x, f)) return;
-        const v = String(f[x.key] ?? '').trim();
-        if (!v) { if (isRequired(x, f)) err[x.key] = 'This field is required.'; return; }
-        if (x.pattern && !new RegExp(x.pattern, x.patternFlags ?? '').test(v)) err[x.key] = x.patternMessage ?? 'Check this value.';
-        else if (x.min != null && Number(v) < x.min) err[x.key] = `Enter ${x.min} or more.`;
-        else if (x.validation?.notPast && v.slice(0, 10) < today) err[x.key] = x.validation.message;
-        else if (x.validation?.gteField && f[x.validation.gteField] && v < String(f[x.validation.gteField])) err[x.key] = x.validation.message;
-      });
     }
     return err;
   };

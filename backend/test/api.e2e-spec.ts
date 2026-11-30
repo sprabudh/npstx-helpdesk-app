@@ -62,6 +62,36 @@ describe('Helpdesk API (e2e)', () => {
     await http().get('/api/tickets/IT-000057').set(as('u21')).expect(200);
   });
 
+  it('priority stays internal and is masked from requester-facing API surfaces', async () => {
+    await reseed();
+    const payload = JSON.stringify({ helpdesk: 'IT', fields: { cat: 'HW', sub: 'Laptop or desktop issue', title: 'Priority privacy', desc: 'Check masking', deviceType: 'Laptop', assetTag: 'NPX-LT-9911', impact: 'Only me', location: 'Mumbai HQ', pri: 'Critical' } });
+    const created = await http().post('/api/tickets').set(as('u1')).field('payload', payload).expect(201);
+    const key = created.body.key as string;
+    const own = await http().get(`/api/tickets/${key}`).set(as('u1')).expect(200);
+    expect(own.body.priority).toBeNull();
+    expect(own.body.me).toMatchObject({ isRequester: true, canSeePriority: false, priorities: [] });
+    expect(JSON.stringify(own.body.events)).not.toMatch(/Priority:/);
+    const admin = await http().get(`/api/tickets/${key}`).set(as('u20')).expect(200);
+    expect(admin.body.priority).toBe('Medium');
+    expect(admin.body.me.canSeePriority).toBe(true);
+    const mine = await http().get('/api/tickets?view=mine').set(as('u1')).expect(200);
+    expect(mine.body.priorityVisible).toBe(false);
+    expect(mine.body.rows.find((x: { key: string }) => x.key === key)).toMatchObject({ priority: null });
+    await http().get('/api/tickets?view=mine&pri=High').set(as('u1')).expect(400);
+    await http().get('/api/tickets?view=mine&sort=pri').set(as('u1')).expect(400);
+    await http().patch(`/api/tickets/${key}/priority`).set(as('u1')).send({ priority: 'High' }).expect(403);
+  });
+
+  it('auditors read priority in audit records, never in ticket detail', async () => {
+    await reseed();
+    await http().patch('/api/tickets/IT-000041/priority').set(as('u20')).send({ priority: 'High' }).expect(200);
+    const audit = await http().get('/api/admin/audit').set(as('u26')).expect(200);
+    expect(audit.body.some((x: { action: string; target: string }) => x.action === 'ticket.priority' && x.target === 'IT-000041')).toBe(true);
+    const detail = await http().get('/api/tickets/IT-000041').set(as('u26')).expect(200);
+    expect(detail.body.priority).toBeNull();
+    expect(detail.body.me.canSeePriority).toBe(false);
+  });
+
   describe('Salesforce is refused outside Sales, Presales and Solutions (403 + audit)', () => {
     it.each([
       ['GET', '/api/tickets/SF-00330'],
@@ -118,9 +148,9 @@ describe('Helpdesk API (e2e)', () => {
     expect(me.body.now).toMatch(iso);
   });
 
-  it('following and CC are available to every employee and share one relation list', async () => {
+  it('following and CC have a dedicated page and are not a My tickets scope', async () => {
     const me = await http().get('/api/me').set(as('u6')).expect(200);
-    expect(me.body.views.map((v: [string, string]) => v[0])).toContain('following');
+    expect(me.body.views.map((v: [string, string]) => v[0])).not.toContain('following');
     expect(me.body.counts).toEqual(expect.objectContaining({ followingCount: expect.any(Number), ccCount: expect.any(Number) }));
     const list = await http().get('/api/tickets?view=following&size=100').set(as('u6')).expect(200);
     expect(list.body.rows.some((t: { key: string }) => t.key === 'HR-000127')).toBe(true);
@@ -136,6 +166,8 @@ describe('Helpdesk API (e2e)', () => {
     expect(admin.body.priorities.SF).toBeDefined();
     expect(admin.body.coreFields.SF).toBeDefined();
     expect(admin.body.assignableRoles).toContain('SF_ADMIN');
+    expect(admin.body.categories.find((c: { helpdesk: string; key: string }) => c.helpdesk === 'LND' && c.key === 'CERT').reopenAllowed).toBe(true);
+    expect(admin.body.categories.find((c: { helpdesk: string; key: string }) => c.helpdesk === 'SF' && c.key === 'DATA').reopenAllowed).toBeNull();
     const sf = await http().put('/api/admin/sf-escalation').set(as('u20')).send({ who: 'q_sf_sr' }).expect(200);
     expect(sf.body.toast).toBeNull();
     await http().put('/api/admin/people/u27/roles').set(as('u20')).send({ roles: ['SF_ADMIN'], hrCategories: [] }).expect(200);
@@ -155,6 +187,12 @@ describe('Helpdesk API (e2e)', () => {
     const u3 = before.people.find((p: { id: string }) => p.id === 'u3');
     expect(cat).toBeDefined();
     expect(custom).toBeDefined();
+    expect(before.fields.find((f: { helpdesk: string; categoryKey: string; key: string; custom: boolean }) => f.helpdesk === 'IT' && f.categoryKey === 'HW' && f.key === 'deviceType' && f.custom)).toBeDefined();
+    expect(before.fields.find((f: { helpdesk: string; categoryKey: string; key: string; custom: boolean }) => f.helpdesk === 'LND' && f.categoryKey === 'ALL' && f.key === 'reqType' && f.custom)).toBeDefined();
+    expect(before.fields.find((f: { helpdesk: string; categoryKey: string; key: string; custom: boolean }) => f.helpdesk === 'SF' && f.categoryKey === 'ACCESS' && f.key === 'oppId' && f.custom)).toBeDefined();
+    expect(before.fields.some((f: { custom: boolean }) => !f.custom)).toBe(false);
+    const core = 'Category|Sub-category|Title|Description|Location|Manager CC and followers|Attachments';
+    expect(Object.values(before.coreFields).every((list: unknown) => Array.isArray(list) && list.join('|') === core)).toBe(true);
     await http().patch(`/api/admin/categories/${cat.id}/active`).set(as('u20')).send({ active: false }).expect(200);
     let admin = await overview();
     let config = await clientConfig();
@@ -212,11 +250,30 @@ describe('Helpdesk API (e2e)', () => {
     expect(d.body.status).toBe('In Progress');
   });
 
+  it('HR requesters can cancel open tickets with a reason; other helpdesks keep their cancel flow', async () => {
+    const t12 = (await http().post('/api/auth/demo-login').send({ userId: 'u12' }).expect(200)).body.accessToken;
+    const missing = await http().post('/api/tickets/HR-000126/cancel').set({ Authorization: `Bearer ${t12}` }).send({}).expect(400);
+    expect(missing.body.code).toBe('CANCEL_REASON_REQUIRED');
+    const other = await http().post('/api/tickets/HR-000126/cancel').set(as('u3')).send({ note: 'No longer needed' }).expect(403);
+    expect(other.body.code).toBe('CANNOT_CANCEL');
+    await http().post('/api/tickets/HR-000126/cancel').set({ Authorization: `Bearer ${t12}` }).send({ note: 'Resolved through payroll directly' }).expect(200);
+    const hr = await http().get('/api/tickets/HR-000126').set({ Authorization: `Bearer ${t12}` }).expect(200);
+    expect(hr.body.status).toBe('Closed');
+    expect(hr.body.closeResponse).toBe('Cancelled');
+    expect(hr.body.closed).toBe(true);
+    expect(hr.body.me.canCancel).toBe(false);
+    await http().post('/api/tickets/LND-000049/cancel').set({ Authorization: `Bearer ${t12}` }).send({}).expect(200);
+    const lnd = await http().get('/api/tickets/LND-000049').set({ Authorization: `Bearer ${t12}` }).expect(200);
+    expect(lnd.body.status).toBe('Cancelled');
+  });
+
   it('invalid transitions and approvals by the wrong person are refused', async () => {
     const r = await http().patch('/api/tickets/IT-000041/status').set(as('u21')).send({ status: 'Pending approval' }).expect(400);
     expect(r.body.code).toBe('INVALID_TRANSITION');
     await http().post('/api/tickets/LND-000048/approval').set(as('u3')).send({ decision: 'Approved' }).expect(403);
     await http().post('/api/tickets/LND-000048/approval').set(as('u6')).send({ decision: 'Approved' }).expect(200);
+    const followed = await http().get('/api/following?rel=FOLLOWER&grp=open').set(as('u6')).expect(200);
+    expect(followed.body.rows.some((t: { key: string }) => t.key === 'LND-000048')).toBe(true);
   });
 
   it('FAQ feedback is upserted and returned to the same person after a reload', async () => {

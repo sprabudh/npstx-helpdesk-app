@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { In } from 'typeorm';
 import { clock, istDate } from '../common/clock';
 import { CommentEntity, NotificationEntity } from '../database/entities';
-import { allowedHds, canWork, hdAllowed, isHeadish, isWorker, PRIORITY_VISIBLE_TO_REQUESTER } from '../domain/policy';
+import { allowedHds, canSeePriorityOverview, canWork, hdAllowed, isHeadish, isWorker } from '../domain/policy';
 import { Principal } from '../domain/types';
 import { HelpdeskConfigService } from '../helpdesk-config/config.service';
 import { Row, TicketLoader } from '../tickets/ticket-loader.service';
@@ -96,7 +96,7 @@ export class AnalyticsService {
     const visHds = hds.filter((h) => hd === 'ALL' || h === hd);
     const byHd = visHds.map((h) => ({ label: this.cfg.helpdeskLabel(h), n: cohort.filter((r) => r.t.helpdesk === h).length, color: `var(--c-${h})`, v: 'hd:' + h }));
     const pris = ['Critical', 'High', 'Medium', 'Low'].filter((p) => visHds.some((h) => this.cfg.priorities(h).includes(p)));
-    const priOk = PRIORITY_VISIBLE_TO_REQUESTER || isWorker(u) || isHeadish(u);
+    const priOk = scope !== 'own' && canSeePriorityOverview(u);
     const byPri = priOk ? pris.map((p) => ({ label: p, n: cohort.filter((r) => r.t.priority === p).length, v: 'pri:' + p })) : [];
     const cm = new Map<string, number>();
     cohort.forEach((r) => cm.set(`${r.t.helpdesk}.${r.t.categoryKey}`, (cm.get(`${r.t.helpdesk}.${r.t.categoryKey}`) || 0) + 1));

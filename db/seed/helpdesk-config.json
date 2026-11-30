@@ -277,7 +277,7 @@
    "queueId": null,
    "confidential": false,
    "restricted": false,
-   "reopenAllowed": null,
+   "reopenAllowed": true,
    "requestType": "course",
    "needsRecord": false,
    "needsImpact": false,
@@ -304,7 +304,7 @@
    "queueId": null,
    "confidential": false,
    "restricted": false,
-   "reopenAllowed": null,
+   "reopenAllowed": true,
    "requestType": "portal",
    "needsRecord": false,
    "needsImpact": false,
@@ -330,7 +330,7 @@
    "queueId": null,
    "confidential": false,
    "restricted": false,
-   "reopenAllowed": null,
+   "reopenAllowed": true,
    "requestType": "portal",
    "needsRecord": false,
    "needsImpact": false,
@@ -357,7 +357,7 @@
    "queueId": null,
    "confidential": false,
    "restricted": false,
-   "reopenAllowed": null,
+   "reopenAllowed": true,
    "requestType": "portal",
    "needsRecord": false,
    "needsImpact": false,
@@ -384,7 +384,7 @@
    "queueId": null,
    "confidential": false,
    "restricted": false,
-   "reopenAllowed": null,
+   "reopenAllowed": true,
    "requestType": "portal",
    "needsRecord": false,
    "needsImpact": false,
@@ -412,7 +412,7 @@
    "queueId": null,
    "confidential": false,
    "restricted": false,
-   "reopenAllowed": null,
+   "reopenAllowed": true,
    "requestType": "portal",
    "needsRecord": false,
    "needsImpact": false,
@@ -437,7 +437,7 @@
    "queueId": null,
    "confidential": false,
    "restricted": false,
-   "reopenAllowed": null,
+   "reopenAllowed": true,
    "requestType": "portal",
    "needsRecord": false,
    "needsImpact": false,
@@ -462,7 +462,7 @@
    "queueId": null,
    "confidential": false,
    "restricted": false,
-   "reopenAllowed": null,
+   "reopenAllowed": true,
    "requestType": "portal",
    "needsRecord": false,
    "needsImpact": false,
@@ -486,7 +486,7 @@
    "queueId": null,
    "confidential": false,
    "restricted": false,
-   "reopenAllowed": null,
+   "reopenAllowed": true,
    "requestType": "portal",
    "needsRecord": false,
    "needsImpact": false,
@@ -1392,7 +1392,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1424,7 +1424,7 @@
     ]
    },
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1451,7 +1451,7 @@
     ]
    },
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1475,32 +1475,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
-  },
-  {
-   "helpdesk": "IT",
-   "categoryKey": "HW",
-   "key": "location",
-   "label": "Location",
-   "type": "select",
-   "options": [
-    "Mumbai HQ",
-    "Pune",
-    "Bengaluru",
-    "Remote"
-   ],
-   "placeholder": null,
-   "hint": null,
-   "min": null,
-   "pattern": null,
-   "patternFlags": null,
-   "patternMessage": null,
-   "defaultValue": null,
-   "sortOrder": 4,
-   "required": true,
-   "showWhen": null,
-   "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1520,7 +1495,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1540,7 +1515,7 @@
    "required": false,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1574,7 +1549,7 @@
     ]
    },
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1594,7 +1569,7 @@
    "required": false,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1622,7 +1597,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1650,7 +1625,7 @@
     "value": "Shared drive"
    },
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1674,7 +1649,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1698,7 +1673,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1718,7 +1693,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1744,7 +1719,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1764,7 +1739,7 @@
    "required": false,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1788,32 +1763,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
-  },
-  {
-   "helpdesk": "IT",
-   "categoryKey": "NET",
-   "key": "location",
-   "label": "Location",
-   "type": "select",
-   "options": [
-    "Mumbai HQ",
-    "Pune",
-    "Bengaluru",
-    "Remote"
-   ],
-   "placeholder": null,
-   "hint": null,
-   "min": null,
-   "pattern": null,
-   "patternFlags": null,
-   "patternMessage": null,
-   "defaultValue": null,
-   "sortOrder": 1,
-   "required": true,
-   "showWhen": null,
-   "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1833,7 +1783,7 @@
    "required": false,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1857,7 +1807,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1883,7 +1833,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1917,7 +1867,7 @@
     ]
    },
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1937,7 +1887,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1957,7 +1907,7 @@
    "required": false,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -1977,7 +1927,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -2000,7 +1950,7 @@
     "notPast": true,
     "message": "Pick today or a later date."
    },
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -2020,7 +1970,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "IT",
@@ -2044,7 +1994,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2069,7 +2019,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2089,7 +2039,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2109,7 +2059,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2133,7 +2083,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2158,7 +2108,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2178,7 +2128,7 @@
    "required": false,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2198,7 +2148,7 @@
    "required": false,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2221,7 +2171,7 @@
     "notPast": true,
     "message": "Pick today or a later date."
    },
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2241,7 +2191,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2261,7 +2211,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2284,7 +2234,7 @@
     "notPast": true,
     "message": "Pick today or a later date."
    },
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2307,7 +2257,7 @@
     "gteField": "departDate",
     "message": "Return date must be on or after the departure date."
    },
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2332,7 +2282,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2352,7 +2302,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2372,32 +2322,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
-  },
-  {
-   "helpdesk": "ADM",
-   "categoryKey": "TRANS",
-   "key": "location",
-   "label": "Location",
-   "type": "select",
-   "options": [
-    "Mumbai HQ",
-    "Pune",
-    "Bengaluru",
-    "Remote"
-   ],
-   "placeholder": null,
-   "hint": null,
-   "min": null,
-   "pattern": null,
-   "patternFlags": null,
-   "patternMessage": null,
-   "defaultValue": null,
-   "sortOrder": 0,
-   "required": true,
-   "showWhen": null,
-   "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2425,7 +2350,7 @@
     "value": "Parking slot"
    },
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2458,7 +2383,7 @@
     ]
    },
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2478,7 +2403,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2498,7 +2423,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2523,7 +2448,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2548,7 +2473,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2581,7 +2506,7 @@
     ]
    },
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2609,7 +2534,7 @@
     "value": "Access to a restricted area"
    },
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2634,7 +2559,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2657,7 +2582,7 @@
     "notPast": true,
     "message": "Pick today or a later date."
    },
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2685,7 +2610,7 @@
     "value": "Visitor pass"
    },
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2705,7 +2630,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2725,7 +2650,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2745,7 +2670,7 @@
    "required": false,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2768,7 +2693,7 @@
     "notPast": true,
     "message": "Pick today or a later date."
    },
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2793,7 +2718,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2813,7 +2738,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2833,7 +2758,7 @@
    "required": false,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2853,7 +2778,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2873,7 +2798,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2893,7 +2818,7 @@
    "required": false,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2913,7 +2838,7 @@
    "required": true,
    "showWhen": null,
    "validation": null,
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "ADM",
@@ -2936,7 +2861,7 @@
     "notPast": true,
     "message": "Pick today or a later date."
    },
-   "custom": false
+   "custom": true
   },
   {
    "helpdesk": "HR",
@@ -3046,6 +2971,1385 @@
    "custom": true,
    "active": true,
    "sortOrder": 100
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "ALL",
+   "key": "reqType",
+   "label": "Request type",
+   "type": "select",
+   "options": [
+    "course",
+    "portal",
+    "Course request",
+    "Portal problem"
+   ],
+   "placeholder": null,
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 200
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "COURSE",
+   "key": "learningItem",
+   "label": "Course name / learning item",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kubernetes Essentials",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 201
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "COURSE",
+   "key": "learningSource",
+   "label": "Platform / learning source",
+   "type": "select",
+   "options": [
+    "LinkedIn Learning",
+    "Internal course",
+    "Skillup Lounge",
+    "Instructor-led training session"
+   ],
+   "placeholder": null,
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 202
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "COURSE",
+   "key": "justification",
+   "label": "Business justification",
+   "type": "textarea",
+   "options": null,
+   "placeholder": "Why do you need this course?",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 203
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "ACCESS",
+   "key": "learningItem",
+   "label": "Course name / learning item",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kubernetes Essentials",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 204
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "ACCESS",
+   "key": "learningSource",
+   "label": "Platform / learning source",
+   "type": "select",
+   "options": [
+    "LinkedIn Learning",
+    "Internal course",
+    "Skillup Lounge",
+    "Instructor-led training session"
+   ],
+   "placeholder": null,
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 205
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "ACCESS",
+   "key": "problem",
+   "label": "Problem details",
+   "type": "textarea",
+   "options": null,
+   "placeholder": "Page, error message, steps to repeat",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 206
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "ACCESS",
+   "key": "device",
+   "label": "Device and browser",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Chrome 130 · Windows 11",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 207
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "ENROL",
+   "key": "learningItem",
+   "label": "Course name / learning item",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kubernetes Essentials",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 208
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "ENROL",
+   "key": "learningSource",
+   "label": "Platform / learning source",
+   "type": "select",
+   "options": [
+    "LinkedIn Learning",
+    "Internal course",
+    "Skillup Lounge",
+    "Instructor-led training session"
+   ],
+   "placeholder": null,
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 209
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "ENROL",
+   "key": "problem",
+   "label": "Problem details",
+   "type": "textarea",
+   "options": null,
+   "placeholder": "Page, error message, steps to repeat",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 210
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "ENROL",
+   "key": "device",
+   "label": "Device and browser",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Chrome 130 · Windows 11",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 211
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "CONTENT",
+   "key": "learningItem",
+   "label": "Course name / learning item",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kubernetes Essentials",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 212
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "CONTENT",
+   "key": "learningSource",
+   "label": "Platform / learning source",
+   "type": "select",
+   "options": [
+    "LinkedIn Learning",
+    "Internal course",
+    "Skillup Lounge",
+    "Instructor-led training session"
+   ],
+   "placeholder": null,
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 213
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "CONTENT",
+   "key": "problem",
+   "label": "Problem details",
+   "type": "textarea",
+   "options": null,
+   "placeholder": "Page, error message, steps to repeat",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 214
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "CONTENT",
+   "key": "device",
+   "label": "Device and browser",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Chrome 130 · Windows 11",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 215
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "CERT",
+   "key": "learningItem",
+   "label": "Course name / learning item",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kubernetes Essentials",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 216
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "CERT",
+   "key": "learningSource",
+   "label": "Platform / learning source",
+   "type": "select",
+   "options": [
+    "LinkedIn Learning",
+    "Internal course",
+    "Skillup Lounge",
+    "Instructor-led training session"
+   ],
+   "placeholder": null,
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 217
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "CERT",
+   "key": "problem",
+   "label": "Problem details",
+   "type": "textarea",
+   "options": null,
+   "placeholder": "Page, error message, steps to repeat",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 218
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "CERT",
+   "key": "device",
+   "label": "Device and browser",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Chrome 130 · Windows 11",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 219
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "SESSION",
+   "key": "learningItem",
+   "label": "Course name / learning item",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kubernetes Essentials",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 220
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "SESSION",
+   "key": "learningSource",
+   "label": "Platform / learning source",
+   "type": "select",
+   "options": [
+    "LinkedIn Learning",
+    "Internal course",
+    "Skillup Lounge",
+    "Instructor-led training session"
+   ],
+   "placeholder": null,
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 221
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "SESSION",
+   "key": "problem",
+   "label": "Problem details",
+   "type": "textarea",
+   "options": null,
+   "placeholder": "Page, error message, steps to repeat",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 222
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "SESSION",
+   "key": "device",
+   "label": "Device and browser",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Chrome 130 · Windows 11",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 223
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "SESSION",
+   "key": "sessionAt",
+   "label": "Session date and time",
+   "type": "datetime-local",
+   "options": null,
+   "placeholder": null,
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 224
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "REPORTS",
+   "key": "learningItem",
+   "label": "Course name / learning item",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kubernetes Essentials",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 225
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "REPORTS",
+   "key": "problem",
+   "label": "Problem details",
+   "type": "textarea",
+   "options": null,
+   "placeholder": "Page, error message, steps to repeat",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 226
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "REPORTS",
+   "key": "device",
+   "label": "Device and browser",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Chrome 130 · Windows 11",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 227
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "FEEDBACK",
+   "key": "learningItem",
+   "label": "Course name / learning item",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kubernetes Essentials",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 228
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "FEEDBACK",
+   "key": "problem",
+   "label": "Problem details",
+   "type": "textarea",
+   "options": null,
+   "placeholder": "Page, error message, steps to repeat",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 229
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "FEEDBACK",
+   "key": "device",
+   "label": "Device and browser",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Chrome 130 · Windows 11",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 230
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "OTHER",
+   "key": "learningItem",
+   "label": "Course name / learning item",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kubernetes Essentials",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 231
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "OTHER",
+   "key": "problem",
+   "label": "Problem details",
+   "type": "textarea",
+   "options": null,
+   "placeholder": "Page, error message, steps to repeat",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 232
+  },
+  {
+   "helpdesk": "LND",
+   "categoryKey": "OTHER",
+   "key": "device",
+   "label": "Device and browser",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Chrome 130 · Windows 11",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 233
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "ACCESS",
+   "key": "account",
+   "label": "Account name",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kestrel Logistics Pvt Ltd",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 300
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "ACCESS",
+   "key": "oppId",
+   "label": "Opportunity ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "006… (15 or 18 characters)",
+   "hint": null,
+   "min": null,
+   "pattern": "^006[A-Za-z0-9]{12}([A-Za-z0-9]{3})?$",
+   "patternFlags": null,
+   "patternMessage": "Opportunity IDs start with 006 and have 15 or 18 characters.",
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 301
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "ACCESS",
+   "key": "record",
+   "label": "Record link or ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "Paste the Salesforce record URL or ID",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 302
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "DATA",
+   "key": "account",
+   "label": "Account name",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kestrel Logistics Pvt Ltd",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 303
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "DATA",
+   "key": "oppId",
+   "label": "Opportunity ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "006… (15 or 18 characters)",
+   "hint": null,
+   "min": null,
+   "pattern": "^006[A-Za-z0-9]{12}([A-Za-z0-9]{3})?$",
+   "patternFlags": null,
+   "patternMessage": "Opportunity IDs start with 006 and have 15 or 18 characters.",
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 304
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "DATA",
+   "key": "record",
+   "label": "Record link or ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "Paste the Salesforce record URL or ID",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 305
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "REPORTS",
+   "key": "account",
+   "label": "Account name",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kestrel Logistics Pvt Ltd",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 306
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "REPORTS",
+   "key": "oppId",
+   "label": "Opportunity ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "006… (15 or 18 characters)",
+   "hint": null,
+   "min": null,
+   "pattern": "^006[A-Za-z0-9]{12}([A-Za-z0-9]{3})?$",
+   "patternFlags": null,
+   "patternMessage": "Opportunity IDs start with 006 and have 15 or 18 characters.",
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 307
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "REPORTS",
+   "key": "record",
+   "label": "Record link or ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "Paste the Salesforce record URL or ID",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 308
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "LEADS",
+   "key": "account",
+   "label": "Account name",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kestrel Logistics Pvt Ltd",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 309
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "LEADS",
+   "key": "oppId",
+   "label": "Opportunity ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "006… (15 or 18 characters)",
+   "hint": null,
+   "min": null,
+   "pattern": "^006[A-Za-z0-9]{12}([A-Za-z0-9]{3})?$",
+   "patternFlags": null,
+   "patternMessage": "Opportunity IDs start with 006 and have 15 or 18 characters.",
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 310
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "LEADS",
+   "key": "record",
+   "label": "Record link or ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "Paste the Salesforce record URL or ID",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 311
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "INTEG",
+   "key": "account",
+   "label": "Account name",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kestrel Logistics Pvt Ltd",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 312
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "INTEG",
+   "key": "oppId",
+   "label": "Opportunity ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "006… (15 or 18 characters)",
+   "hint": null,
+   "min": null,
+   "pattern": "^006[A-Za-z0-9]{12}([A-Za-z0-9]{3})?$",
+   "patternFlags": null,
+   "patternMessage": "Opportunity IDs start with 006 and have 15 or 18 characters.",
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 313
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "INTEG",
+   "key": "record",
+   "label": "Record link or ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "Paste the Salesforce record URL or ID",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 314
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "ENH",
+   "key": "account",
+   "label": "Account name",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kestrel Logistics Pvt Ltd",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 315
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "ENH",
+   "key": "oppId",
+   "label": "Opportunity ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "006… (15 or 18 characters)",
+   "hint": null,
+   "min": null,
+   "pattern": "^006[A-Za-z0-9]{12}([A-Za-z0-9]{3})?$",
+   "patternFlags": null,
+   "patternMessage": "Opportunity IDs start with 006 and have 15 or 18 characters.",
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 316
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "ENH",
+   "key": "record",
+   "label": "Record link or ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "Paste the Salesforce record URL or ID",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 317
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "ENH",
+   "key": "impact",
+   "label": "Business need and impact",
+   "type": "textarea",
+   "options": null,
+   "placeholder": "Who needs it, and what it unblocks",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": true,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 318
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "DEFECT",
+   "key": "account",
+   "label": "Account name",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kestrel Logistics Pvt Ltd",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 319
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "DEFECT",
+   "key": "oppId",
+   "label": "Opportunity ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "006… (15 or 18 characters)",
+   "hint": null,
+   "min": null,
+   "pattern": "^006[A-Za-z0-9]{12}([A-Za-z0-9]{3})?$",
+   "patternFlags": null,
+   "patternMessage": "Opportunity IDs start with 006 and have 15 or 18 characters.",
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 320
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "DEFECT",
+   "key": "record",
+   "label": "Record link or ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "Paste the Salesforce record URL or ID",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 321
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "HOWTO",
+   "key": "account",
+   "label": "Account name",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kestrel Logistics Pvt Ltd",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 322
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "HOWTO",
+   "key": "oppId",
+   "label": "Opportunity ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "006… (15 or 18 characters)",
+   "hint": null,
+   "min": null,
+   "pattern": "^006[A-Za-z0-9]{12}([A-Za-z0-9]{3})?$",
+   "patternFlags": null,
+   "patternMessage": "Opportunity IDs start with 006 and have 15 or 18 characters.",
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 323
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "HOWTO",
+   "key": "record",
+   "label": "Record link or ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "Paste the Salesforce record URL or ID",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 324
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "OTHER",
+   "key": "account",
+   "label": "Account name",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. Kestrel Logistics Pvt Ltd",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 325
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "OTHER",
+   "key": "oppId",
+   "label": "Opportunity ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "006… (15 or 18 characters)",
+   "hint": null,
+   "min": null,
+   "pattern": "^006[A-Za-z0-9]{12}([A-Za-z0-9]{3})?$",
+   "patternFlags": null,
+   "patternMessage": "Opportunity IDs start with 006 and have 15 or 18 characters.",
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 326
+  },
+  {
+   "helpdesk": "SF",
+   "categoryKey": "OTHER",
+   "key": "record",
+   "label": "Record link or ID",
+   "type": "text",
+   "options": null,
+   "placeholder": "Paste the Salesforce record URL or ID",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 327
+  },
+  {
+   "helpdesk": "IT",
+   "categoryKey": "ALL",
+   "key": "related",
+   "label": "Related ticket",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. IT-000123",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 200
+  },
+  {
+   "helpdesk": "ADM",
+   "categoryKey": "ALL",
+   "key": "related",
+   "label": "Related ticket",
+   "type": "text",
+   "options": null,
+   "placeholder": "e.g. ADM-000123",
+   "hint": null,
+   "min": null,
+   "pattern": null,
+   "patternFlags": null,
+   "patternMessage": null,
+   "defaultValue": null,
+   "required": false,
+   "showWhen": null,
+   "validation": null,
+   "custom": true,
+   "active": true,
+   "sortOrder": 200
   }
  ],
  "config": {
@@ -3473,41 +4777,41 @@
      "pct": 100
     }
    ],
-    "ADM": [
-     {
-      "who": "lead",
-      "role": "Category lead",
-      "pct": 50
-     },
-     {
-      "who": "u25",
-      "role": "Admin Head",
-      "pct": 75
-     },
-     {
-      "who": "u13",
-      "role": "HR head",
-      "pct": 100
-     }
-    ],
-    "SF": [
-     {
-      "who": "q_sf",
-      "role": "Salesforce operations queue",
-      "pct": 50
-     },
-     {
-      "who": "q_sf_sr",
-      "role": "Senior admin queue",
-      "pct": 75
-     },
-     {
-      "who": "u27",
-      "role": "Senior Salesforce case admin",
-      "pct": 100
-     }
-    ]
-   },
+   "ADM": [
+    {
+     "who": "lead",
+     "role": "Category lead",
+     "pct": 50
+    },
+    {
+     "who": "u25",
+     "role": "Admin Head",
+     "pct": 75
+    },
+    {
+     "who": "u13",
+     "role": "HR head",
+     "pct": 100
+    }
+   ],
+   "SF": [
+    {
+     "who": "q_sf",
+     "role": "Salesforce operations queue",
+     "pct": 50
+    },
+    {
+     "who": "q_sf_sr",
+     "role": "Senior admin queue",
+     "pct": 75
+    },
+    {
+     "who": "u27",
+     "role": "Senior Salesforce case admin",
+     "pct": 100
+    }
+   ]
+  },
   "sfEscalation": {
    "who": "q_sf_sr",
    "role": "Salesforce escalation rule"
@@ -3672,30 +4976,21 @@
     "Attachments"
    ],
    "LND": [
-    "Request type",
     "Category",
     "Sub-category",
-    "Platform / learning source",
-    "Course name / learning item",
-    "Session date and time (sessions)",
-    "Business justification (course requests)",
-    "Problem details (portal problems)",
-    "Device and browser",
     "Title",
     "Description",
-    "CC colleagues",
+    "Location",
+    "Manager CC and followers",
     "Attachments"
    ],
    "SF": [
-    "Type",
-    "Reason",
-    "Account name",
-    "Opportunity ID",
-    "Record link or ID",
-    "Business need and impact (enhancements)",
-    "Subject",
+    "Category",
+    "Sub-category",
+    "Title",
     "Description",
-    "CC colleagues",
+    "Location",
+    "Manager CC and followers",
     "Attachments"
    ],
    "IT": [
@@ -3703,18 +4998,18 @@
     "Sub-category",
     "Title",
     "Description",
-    "CC colleagues",
-    "Attachments",
-    "Related ticket"
+    "Location",
+    "Manager CC and followers",
+    "Attachments"
    ],
    "ADM": [
     "Category",
     "Sub-category",
     "Title",
     "Description",
-    "CC colleagues",
-    "Attachments",
-    "Related ticket"
+    "Location",
+    "Manager CC and followers",
+    "Attachments"
    ]
   },
   "fieldTypes": {
@@ -3723,7 +5018,9 @@
    "date": "Date",
    "month": "Month",
    "datetime-local": "Date and time",
-   "select": "Dropdown"
+   "select": "Dropdown",
+   "textarea": "Long text",
+   "person": "Person"
   },
   "approvalSteps": {
    "mgr": {

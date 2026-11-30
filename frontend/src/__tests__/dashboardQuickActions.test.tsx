@@ -54,7 +54,7 @@ describe('Dashboard quick actions', () => {
   it('uses Following for a manager-only department head', () => {
     const { container } = renderQuickActions(baseMe({
       roles: ['MANAGER'], flags: { headish: true, approver: true },
-      views: [['mine', 'Raised by me'], ['following', "Following / CC'd"], ['approvals', 'Pending my approval']],
+      views: [['mine', 'Raised by me'], ['approvals', 'Pending my approval']],
     }));
     const button = thirdButton(container);
     expect(button).toHaveTextContent('Following');
@@ -65,7 +65,7 @@ describe('Dashboard quick actions', () => {
   it('shows Assigned to me for an agent with the accurate assigned count', () => {
     const { container } = renderQuickActions(baseMe({
       roles: ['IT_AGENT'], flags: { worker: true },
-      views: [['mine', 'Raised by me'], ['following', "Following / CC'd"], ['assigned', 'Assigned to me']],
+      views: [['mine', 'Raised by me'], ['assigned', 'Assigned to me']],
       counts: { assignedOpen: 5, followCount: 3 },
     }));
     const button = thirdButton(container);
@@ -81,7 +81,7 @@ describe('Dashboard quick actions', () => {
   ])('shows Assigned to me for a %s category lead role', (_helpdesk, role) => {
     const { container } = renderQuickActions(baseMe({
       roles: [role], flags: { worker: true },
-      views: [['mine', 'Raised by me'], ['following', "Following / CC'd"], ['assigned', 'Assigned to me']],
+      views: [['mine', 'Raised by me'], ['assigned', 'Assigned to me']],
     }));
     const button = thirdButton(container);
     expect(button).toHaveTextContent('Assigned to me');
@@ -91,7 +91,7 @@ describe('Dashboard quick actions', () => {
 
   it('uses the assigned view when the worker flag is unavailable', () => {
     const { container } = renderQuickActions(baseMe({
-      views: [['mine', 'Raised by me'], ['following', "Following / CC'd"], ['assigned', 'Assigned to me']],
+      views: [['mine', 'Raised by me'], ['assigned', 'Assigned to me']],
     }));
     const button = thirdButton(container);
     expect(button).toHaveTextContent('Assigned to me');

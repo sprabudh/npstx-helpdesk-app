@@ -4,7 +4,7 @@ import { api, ApiError } from '../../api/client';
 import { useAbsences, useAction, useAdmin, useConfig, useDetail, useFaqs, useMe, usePeople } from '../../api/hooks';
 import type { Detail } from '../../api/types';
 import { Icon } from '../../lib/icons';
-import { HDL } from '../../lib/format';
+import { HDL, REOPEN_DAYS } from '../../lib/format';
 import { useUi, type Modal } from '../../store/ui';
 import { Dialog, PriFlag } from '../common/bits';
 
@@ -139,10 +139,15 @@ function TicketModal({ m, t, onClose }: { m: Extract<Modal, { key: string }>; t:
     );
   }
   // cancel
+  const isHr = t.helpdesk === 'HR';
   return (
-    <Dialog title={`Cancel ${t.key}?`} onClose={onClose} footer={<><Cancel onClose={onClose} label="Keep request" /><button className="btn danger" disabled={sub.pending} onClick={() => sub.go(() => api(`${base}/cancel`, { body: { note: v.note || undefined } }))}>Cancel request</button></>}>
+    <Dialog title={`Cancel ${t.key}?`} onClose={onClose} footer={<><Cancel onClose={onClose} label="Keep request" /><button className="btn danger" disabled={sub.pending} onClick={() => {
+      const note = v.note.trim();
+      if (isHr && !note) return setErr({ note: 'Give a reason for cancelling this HR request.' });
+      sub.go(() => api(`${base}/cancel`, { body: { note: note || undefined } }));
+    }}>Cancel request</button></>}>
       <p style={{ margin: 0 }}>The request moves to History as <b>Cancelled</b> and {HDL[t.helpdesk]} stops work on it.</p>
-      <MF id="note" label="Reason (optional)"><TA id="note" value={v.note} onChange={s('note')} ph="e.g. No longer needed" /></MF>
+      <MF id="note" label={isHr ? 'Reason' : 'Reason (optional)'} req={isHr} err={err.note}><TA id="note" value={v.note} onChange={s('note')} ph="e.g. No longer needed" /></MF>
     </Dialog>
   );
 }
@@ -162,6 +167,7 @@ function CategoryModal({ m, onClose }: { m: Extract<Modal, { type: 'cat' }>; onC
 function CategoryForm({ m, adm, cfg, onClose }: { m: Extract<Modal, { type: 'cat' }>; adm: any; cfg: any; onClose: () => void }) {
   const c = m.key ? adm.categories.find((x: any) => x.helpdesk === m.hd && x.key === m.key) : null;
   const leadHd = cfg.leadHelpdesks.includes(m.hd);
+  const reopenHd = m.hd !== 'SF';
   const priList: string[] = adm.priorities?.[m.hd] ?? cfg.priorities[m.hd] ?? [];
   const sfOk = (x: any) => ['Sales', 'Presales', 'Solutions'].includes(x.dept) && (x.roles?.includes('SF_ADMIN') || x.roles?.includes('HD_ADMIN'));
   const owners = m.hd === 'SF'
@@ -199,7 +205,7 @@ function CategoryForm({ m, adm, cfg, onClose }: { m: Extract<Modal, { type: 'cat
     if (v.mgr && !picked.length) e.mgrSubs = 'Pick at least one sub-category, or turn manager approval off.';
     if (Object.keys(e).length) return setErr(e);
     const body = {
-      helpdesk: m.hd, name: v.n.trim(), subs, defaultPriority: v.pri, ownerId: v.owner, confidential: leadHd ? v.conf : undefined, reopenAllowed: leadHd ? v.reopen : undefined, requestType: m.hd === 'LND' ? v.ctype : undefined,
+      helpdesk: m.hd, name: v.n.trim(), subs, defaultPriority: v.pri, ownerId: v.owner, confidential: leadHd ? v.conf : undefined, reopenAllowed: reopenHd ? v.reopen : undefined, requestType: m.hd === 'LND' ? v.ctype : undefined,
       mgrApproval: v.mgr, mgrApprovalSubs: v.mgr ? picked : [], slaOverride: m.hd === 'SF' ? slaOverride : undefined,
     };
     sub.go(() => (c ? api(`/admin/categories/${c.id}`, { method: 'PUT', body }) : api('/admin/categories', { body })));
@@ -215,12 +221,8 @@ function CategoryForm({ m, adm, cfg, onClose }: { m: Extract<Modal, { type: 'cat
       {m.hd === 'LND' && (
         <MF id="ctype" label="Request type"><select className="in" id="m-ctype" value={v.ctype} onChange={(e) => set('ctype')(e.target.value)}><option value="portal">Portal problem</option><option value="course">Course request (needs approval)</option></select></MF>
       )}
-      {leadHd && (
-        <>
-          <label className="check"><input type="checkbox" id="m-conf" checked={v.conf} onChange={(e) => set('conf')(e.target.checked)} />Confidential: only requester, agent, lead and added followers can see it</label>
-          <label className="check"><input type="checkbox" id="m-reopen" checked={v.reopen} onChange={(e) => set('reopen')(e.target.checked)} />Requester can reopen within 30 days</label>
-        </>
-      )}
+      {leadHd && <label className="check"><input type="checkbox" id="m-conf" checked={v.conf} onChange={(e) => set('conf')(e.target.checked)} />Confidential: only requester, agent, lead and added followers can see it</label>}
+      {reopenHd && <label className="check"><input type="checkbox" id="m-reopen" checked={v.reopen} onChange={(e) => set('reopen')(e.target.checked)} />Requester can reopen within {REOPEN_DAYS[m.hd] ?? 30} days</label>}
       <label className="check"><input type="checkbox" id="m-mgr" checked={v.mgr} onChange={(e) => setV((o) => ({ ...o, mgr: e.target.checked, mgrSubs: e.target.checked && !o.mgrSubs.size ? new Set(subList) : o.mgrSubs }))} />Manager approval needed</label>
       {v.mgr && (
         <MF id="mgrSubs" label="Applies to" err={err.mgrSubs}>

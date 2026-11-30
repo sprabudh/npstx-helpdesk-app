@@ -4,13 +4,14 @@ import { useAdmin, useAdminAction, useConfig, useMe, usePerformance } from '../a
 import { Avatar, Denied, HdBadge, PriFlag, Skeleton } from '../components/common/bits';
 import { PerfReport } from '../components/perf/PerfReport';
 import { isRequired } from '../lib/cond';
-import { fdt, fmtH, HDL } from '../lib/format';
+import { fdt, fmtH, HDL, REOPEN_DAYS } from '../lib/format';
 import { Icon } from '../lib/icons';
 import { useUi } from '../store/ui';
 
 type Adm = any;
 const TABS: [string, string, string][] = [['categories', 'Categories', 'file'], ['fields', 'Form fields', 'clip'], ['sla', 'SLA and escalation', 'clock'], ['roles', 'Role mapping', 'users'], ['perf', 'Assignee performance', 'chart']];
-const PREVIEW: Record<string, string[]> = { HR: ['Category', 'Sub-category', 'Title', 'Description'], LND: ['Request type', 'Category', 'Sub-category', 'Learning source and item'], SF: ['Type', 'Reason', 'Account and opportunity', 'Record link'], IT: ['Category', 'Sub-category'], ADM: ['Category', 'Sub-category'] };
+const CORE_PREVIEW = ['Category', 'Sub-category', 'Title', 'Description', 'Location', 'Manager CC and followers', 'Attachments'];
+const PREVIEW: Record<string, string[]> = { HR: CORE_PREVIEW, LND: CORE_PREVIEW, SF: CORE_PREVIEW, IT: CORE_PREVIEW, ADM: CORE_PREVIEW };
 const ROUTING_NOTE: Record<string, string> = {
   HR: 'New tickets in a category route to its lead. Making someone a lead also gives them HR agent access to that category, including confidential ones.',
   IT: 'New tickets route to the category queue or lead. The lead of a confidential category is the only agent who sees it besides the IT head.',
@@ -61,7 +62,7 @@ function Categories({ adm, leadHd }: { adm: Adm; leadHd: boolean }) {
       </div>
       <div className="tbl-wrap">
         <table className="t">
-          <thead><tr><th>Category</th><th>Sub-categories</th>{a.hd === 'LND' && <th>Type</th>}<th>Default priority</th><th>{ownerL}</th>{leadHd && <><th>Confidential</th><th>Reopen</th></>}<th data-tip="When on, the requester's manager approves first and the SLA starts at approval.">Manager approval</th><th>Open</th><th>Active</th><th></th></tr></thead>
+          <thead><tr><th>Category</th><th>Sub-categories</th>{a.hd === 'LND' && <th>Type</th>}<th>Default priority</th><th>{ownerL}</th>{leadHd && <th>Confidential</th>}<th>Reopen</th><th data-tip="When on, the requester's manager approves first and the SLA starts at approval.">Manager approval</th><th>Open</th><th>Active</th><th></th></tr></thead>
           <tbody>
             {cats.map((c: any) => {
               const owner = c.leadId || c.ownerId;
@@ -72,12 +73,10 @@ function Categories({ adm, leadHd }: { adm: Adm; leadHd: boolean }) {
                   {a.hd === 'LND' && <td className="nowrap">{c.requestType === 'course' ? 'Course request' : 'Portal problem'}</td>}
                   <td><PriFlag p={c.defaultPriority || 'Medium'} /></td>
                   <td className="nowrap">{owner ? <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><Avatar name={name(owner)} queue={!!adm.queues.find((q: any) => q.id === owner)} sm />{name(owner)}</span> : '—'}</td>
-                  {leadHd && (
-                    <>
-                      <td>{c.confidential ? <span className="lock"><Icon n="lock" s={12} />Yes{c.restricted ? ' · restricted' : ''}</span> : <span className="muted">No</span>}</td>
-                      <td className="nowrap">{c.reopenAllowed !== false ? '30 days' : <span className="muted">Off</span>}</td>
-                    </>
-                  )}
+                  {leadHd && <td>{c.confidential ? <span className="lock"><Icon n="lock" s={12} />Yes{c.restricted ? ' · restricted' : ''}</span> : <span className="muted">No</span>}</td>}
+                  <td className="nowrap" data-tip={a.hd === 'SF' ? 'Salesforce cases reopen in Salesforce; this app does not reopen SF tickets.' : undefined}>
+                    {a.hd === 'SF' ? <span className="muted">N/A · Salesforce</span> : c.reopenAllowed !== false ? `${REOPEN_DAYS[a.hd] ?? 30} days` : <span className="muted">Off</span>}
+                  </td>
                   <td>
                     <label className="sw"><input type="checkbox" id={`cat-mgr-${a.hd}-${c.key}`} checked={!!c.mgrApproval} disabled={act.pending} aria-label={`Manager approval needed: ${c.name}`} onChange={(e) => { const on = e.target.checked; void act.runPatch(() => api(`/admin/categories/${c.id}/mgr-approval`, { method: 'PATCH', body: { on, subs: c.mgrApprovalSubs } }), (o) => { const row = o.categories.find((x: any) => x.id === c.id); if (row) row.mgrApproval = on; return o; }); }} /></label>
                     {c.mgrApproval && c.mgrApprovalSubs?.length ? <div className="sub">{c.mgrApprovalSubs.join(', ')}</div> : null}
@@ -102,10 +101,8 @@ function Fields({ adm, cfg }: { adm: Adm; cfg: any }) {
   const act = useAdminAction();
   const cats = adm.categories.filter((c: any) => c.helpdesk === a.hd);
   const cat = cats.find((c: any) => c.key === a.cat) ?? cats[0];
-  const all = adm.fields.filter((f: any) => f.helpdesk === a.hd && f.categoryKey === cat.key).sort((x: any, y: any) => x.sortOrder - y.sortOrder);
+  const all = adm.fields.filter((f: any) => f.helpdesk === a.hd && (f.categoryKey === cat.key || f.categoryKey === 'ALL')).sort((x: any, y: any) => x.sortOrder - y.sortOrder);
   const custom = all.filter((f: any) => f.custom);
-  const schema = all.filter((f: any) => !f.custom && f.active);
-  const reqOf = (f: any) => isRequired(f, { sub: '' });
   return (
     <section className="panel adm-sec">
       <div className="adm-head">
@@ -114,7 +111,7 @@ function Fields({ adm, cfg }: { adm: Adm; cfg: any }) {
           <select className="in" id="adm-fcat" value={cat.key} onChange={(e) => set((s) => ({ adm: { ...s.adm, cat: e.target.value } }))}>{cats.map((x: any) => <option key={x.key} value={x.key}>{x.name}{x.active ? '' : ' (disabled)'}</option>)}</select>
         </label>
         <span className="r"><button className="btn primary sm" onClick={() => set({ modal: { type: 'field', hd: a.hd, cat: cat.key } })}><Icon n="plus" s={14} />Add field</button></span>
-        <p>Custom fields appear in the Raise ticket form for this category after the core fields. Core fields come from the SDD and are locked.</p>
+        <p>Custom fields appear in the Raise ticket form for this category after the core fields. Core fields are the same for every helpdesk and are locked.</p>
       </div>
       <div className="cfg-grid">
         <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -136,16 +133,13 @@ function Fields({ adm, cfg }: { adm: Adm; cfg: any }) {
           </div>
           <div>
             <b style={{ fontSize: 13 }}>Core fields</b>
-            <div className="subs" style={{ maxWidth: 'none', marginTop: 6 }}>{[...(adm.coreFields?.[a.hd] ?? cfg.coreFields[a.hd] ?? []), ...schema.map((x: any) => `${x.label} (category field)`)].map((n: string) => <span key={n} className="chip"><Icon n="lock" s={11} />{n}</span>)}</div>
+            <div className="subs" style={{ maxWidth: 'none', marginTop: 6 }}>{(adm.coreFields?.[a.hd] ?? cfg.coreFields[a.hd] ?? []).map((n: string) => <span key={n} className="chip"><Icon n="lock" s={11} />{n}</span>)}</div>
           </div>
         </div>
         <aside className="panel preview" aria-label="Form preview">
           <b style={{ fontSize: 13 }}>Form preview · {cat.name}</b>
           {PREVIEW[a.hd].map((n) => <div key={n} className="pf"><span>{n}</span><i /></div>)}
-          {schema.map((x: any) => <div key={x.id} className="pf"><span>{x.label}{reqOf(x) && <> <b style={{ color: 'var(--bad)' }}>*</b></>}{x.showWhen && <> <span className="muted">(conditional)</span></>}</span><i /></div>)}
           {custom.filter((x: any) => x.active).map((x: any) => <div key={x.id} className="pf custom"><span>{x.label}{isRequired(x, { sub: '' }) && <> <b style={{ color: 'var(--bad)' }}>*</b></>}</span><i /></div>)}
-          {['IT', 'ADM'].includes(a.hd) && <div className="pf"><span>Title, Description</span><i /></div>}
-          <div className="pf"><span>Attachments</span><i /></div>
           <button className="btn sm" onClick={() => set({ drawer: { hd: a.hd, cat: cat.key } })}>Open the real form</button>
         </aside>
       </div>

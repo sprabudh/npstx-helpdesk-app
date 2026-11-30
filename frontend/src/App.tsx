@@ -1,5 +1,6 @@
-import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useState } from 'react';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { api, ApiError, getToken, readStored, setToken, setUnauthorizedHandler, writeStored } from './api/client';
 import { useConfig } from './api/hooks';
@@ -8,6 +9,7 @@ import RaiseDrawer from './components/drawer/RaiseDrawer';
 import { ModalHost } from './components/modals/Modals';
 import { Layout } from './components/shell/Shell';
 import { setTimeZone } from './lib/format';
+import { PORTAL_MODE, portalSignIn } from './lib/portal';
 import AdminPage from './pages/AdminPage';
 import DashboardPage from './pages/DashboardPage';
 import { FaqPage, FollowingPage, HistoryPage } from './pages/ListPages';
@@ -27,6 +29,15 @@ async function demoLogin(userId: string) {
   const r = await api<{ accessToken: string }>('/auth/demo-login', { body: { userId } });
   setToken(r.accessToken);
   writeUser(userId);
+}
+
+export async function switchPersona(userId: string, qc: QueryClient) {
+  const previousUserId = useUi.getState().userId;
+  await demoLogin(userId);
+  flushSync(() => useUi.getState().resetForPersona(userId));
+  if (previousUserId && previousUserId !== userId) {
+    qc.removeQueries({ predicate: (query) => query.queryKey[1] === previousUserId });
+  }
 }
 
 function Pages({ onPersona }: { onPersona: (id: string) => void }) {
@@ -72,7 +83,34 @@ export default function App() {
   const toast = useUi((s) => s.toast);
   const [boot, setBoot] = useState<Boot>({ state: 'loading' });
 
+  /** Portal mode: the portal session becomes a helpdesk token (bridge); no session → portal sign-in. */
+  const bridging = useRef<Promise<void> | null>(null);
+  const startFromPortal = useCallback(() => {
+    // Single flight: several polls may hit 401 at once (session ended or another person signed in).
+    bridging.current ??= bridge().finally(() => (bridging.current = null));
+    return bridging.current;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function bridge() {
+    try {
+      setToken(null);
+      const r = await api<{ accessToken: string }>('/auth/platform-sso');
+      setToken(r.accessToken);
+      const me = await api<{ id: string }>('/me');
+      resetForPersona(me.id);
+      setBoot({ state: 'ready' });
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        if (portalSignIn()) return;
+        return setBoot({ state: 'signin', message: 'The portal signed you in, but the Helpdesk could not use that sign-in. Try again, or contact the Helpdesk admin.' });
+      }
+      // 403: account inactive or another organisation; 503: portal unreachable. No redirect (it would loop).
+      setBoot({ state: 'signin', message: e instanceof Error ? e.message : 'The helpdesk service could not be reached.' });
+    }
+  }
+
   const start = useCallback(async () => {
+    if (PORTAL_MODE) return startFromPortal();
     try {
       const params = new URLSearchParams(window.location.search);
       const wanted = params.get('as');
@@ -97,7 +135,7 @@ export default function App() {
     } catch (e) {
       setBoot({ state: 'signin', message: e instanceof Error ? e.message : 'The helpdesk service could not be reached.' });
     }
-  }, [resetForPersona]);
+  }, [resetForPersona, startFromPortal]);
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
@@ -111,15 +149,13 @@ export default function App() {
   const onPersona = useCallback(
     async (id: string) => {
       try {
-        await demoLogin(id);
-        qc.clear();
-        resetForPersona(id);
+        await switchPersona(id, qc);
         toast('Switched role. Views, actions and data now follow this person.');
       } catch (e) {
         toast(e instanceof Error ? e.message : 'Could not switch role', 'bad');
       }
     },
-    [qc, resetForPersona, toast],
+    [qc, toast],
   );
 
   if (boot.state === 'loading') return <div className="login" aria-busy="true"><div className="spin" /><span>Opening the helpdesk…</span></div>;

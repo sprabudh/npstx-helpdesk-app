@@ -50,4 +50,5 @@ export const fmtH = (h: number) => (h < 1 ? `${Math.round(h * 60)} min` : h < 24
 export const ini = (name: string, isQueue = false) => (isQueue ? 'Q' : name.split(' ').map((w) => w[0]).join('').slice(0, 2));
 export const sizeLabel = (b: number) => (b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
 export const HDL: Record<string, string> = { HR: 'HR', LND: 'L&D', IT: 'IT and Support', ADM: 'Admin Desk', SF: 'Salesforce' };
+export const REOPEN_DAYS: Record<string, number> = { HR: 30, LND: 14, IT: 7, ADM: 7 };
 export const p2 = (n: number) => String(n).padStart(2, '0');

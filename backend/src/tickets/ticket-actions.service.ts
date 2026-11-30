@@ -6,7 +6,7 @@ import { clock, fdt } from '../common/clock';
 import { env } from '../common/env';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { ApprovalEntity, AsgRecord, AttachmentEntity, CommentEntity, EscRecord, EventEntity, FollowerEntity, TicketEntity } from '../database/entities';
-import { approvalStage, canAddPeople, canView, canWork, chainOf, hdAllowed, isReadOnly, relOf, reopenInfo, stm } from '../domain/policy';
+import { approvalStage, canAddPeople, canRequesterCancel, canSeePriority, canView, canWork, chainOf, has, hdAllowed, isReadOnly, relOf, reopenInfo, stm } from '../domain/policy';
 import { evalCond } from '../domain/sla';
 import { Helpdesk, Principal } from '../domain/types';
 import { AuditService } from '../audit/audit.service';
@@ -57,6 +57,10 @@ export class TicketActionsService {
   }
   private requireWork(u: Principal, r: Row) {
     if (!canWork(u, r.ctx)) throw forbidden('Only people who work this ticket can do that.', 'NOT_A_WORKER');
+  }
+  private canSeePriority(u: Principal, r: Row) {
+    if (r.t.requesterId === u.id || has(u, 'AUDITOR')) return false;
+    return canSeePriority(u, r.ctx) || this.cfg.queueMembers(r.t.assigneeId).includes(u.id);
   }
   private requireOpen(r: Row) {
     if (r.closed) throw conflict('This ticket is closed.', 'TICKET_CLOSED');
@@ -122,10 +126,12 @@ export class TicketActionsService {
   async setPriority(u: Principal, key: string, pri: string) {
     const r = await this.loader.one(u, key);
     this.requireWork(u, r);
+    if (!this.canSeePriority(u, r)) throw forbidden('Priority is not visible on this ticket.', 'PRIORITY_HIDDEN');
     this.requireOpen(r);
     if (!this.cfg.priorities(r.t.helpdesk).includes(pri)) throw badRequest('Pick a priority this helpdesk uses.', 'INVALID_PRIORITY');
     const from = r.t.priority;
     if (from === pri) return { toast: null };
+    await this.audit.record(u.id, 'ticket.priority', `Priority of ${key}: ${from} → ${pri}`, { target: key, detail: { from, to: pri } });
     if (!r.t.slaStarted) {
       await this.save(r, { priority: pri });
       await this.loader.event(key, `Priority: ${from} → ${pri} by ${u.name} · SLA starts after approval`, 'status');
@@ -239,11 +245,25 @@ export class TicketActionsService {
 
   async cancel(u: Principal, key: string, note?: string) {
     const r = await this.loader.one(u, key);
-    if (r.t.requesterId !== u.id || r.closed || !stm(r.ctx)) throw forbidden('Only the requester can cancel an open request.', 'CANNOT_CANCEL');
+    if (!canRequesterCancel(u, { ...r.ctx, closed: r.closed })) throw forbidden('Only the requester can cancel an open request.', 'CANNOT_CANCEL');
+    const reason = note?.trim() || '';
+    const isHr = r.t.helpdesk === 'HR';
+    if (isHr && !reason) {
+      const message = 'Give a reason for cancelling this HR request.';
+      throw badRequest(message, 'CANCEL_REASON_REQUIRED', { fieldErrors: { note: message } });
+    }
     const now = clock.now();
     const from = r.t.status;
-    await this.save(r, { status: 'Cancelled', closedById: u.id, closedAt: now, closeMessage: note?.trim() || 'Cancelled by requester.' });
-    await this.loader.event(key, `Cancelled by ${u.name} (was ${from})`, 'close', now);
+    const patch: Partial<TicketEntity> = {
+      status: isHr ? 'Closed' : 'Cancelled',
+      closeResponse: isHr ? 'Cancelled' : null,
+      closedById: u.id,
+      closedAt: now,
+      closeMessage: reason || 'Cancelled by requester.',
+      ...(isHr ? { paused: false } : {}),
+    };
+    await this.save(r, patch);
+    await this.loader.event(key, `${isHr ? 'Closed · Cancelled' : 'Cancelled'} by ${u.name} (was ${from})`, 'close', now);
     const pending = chainOf(r.ctx).find((a) => a.status === 'Pending');
     const approverIds = pending ? this.query.approverIds(r, pending.step) : [];
     await this.events.emitTicketEvent('TICKET_CANCELLED', this.ref(r), this.actor(u), { approverIds });
@@ -346,6 +366,13 @@ export class TicketActionsService {
     return { toast: internal ? 'Internal note added. The requester cannot see it.' : 'Reply sent. The requester and followers were notified.', warnings, resumed };
   }
 
+  private async autoFollowApprover(u: Principal, r: Row, now: Date) {
+    if (relOf(r.ctx, u.id) || r.t.requesterId === u.id || r.t.assigneeId === u.id) return;
+    await this.loader.ds.getRepository(FollowerEntity).insert({ ticketKey: r.t.key, userId: u.id, relation: 'FOLLOWER', addedById: u.id });
+    r.ctx.followers.push({ userId: u.id, relation: 'FOLLOWER', addedById: u.id });
+    await this.loader.event(r.t.key, `${u.name} started following after approval`, 'assign', now);
+  }
+
   // ---------- approvals ----------
   async decide(u: Principal, key: string, decision: 'Approved' | 'Rejected', note?: string) {
     const r = await this.loader.one(u, key);
@@ -371,6 +398,7 @@ export class TicketActionsService {
         await this.startAfterApproval(u, r, now);
       }
     }
+    if (decision === 'Approved' && has(u, 'MANAGER')) await this.autoFollowApprover(u, r, now);
     if (n) await this.addComment(key, u.id, n, false);
     await this.save(r, {});
     await this.audit.record(u.id, 'ticket.approval', `${label} ${decision.toLowerCase()} ${key}`, { target: key });

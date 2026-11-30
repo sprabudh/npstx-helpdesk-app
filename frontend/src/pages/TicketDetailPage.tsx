@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { api, ApiError, getToken } from '../api/client';
+import { api, ApiError, apiUrl, authHeaders } from '../api/client';
 import { useAction, useConfig, useDetail, useMe, usePeople } from '../api/hooks';
 import type { Detail } from '../api/types';
 import { Addition, Avatar, Denied, EscBadge, HdBadge, Lock, MentionText, Pill, PriFlag, Skeleton, Who } from '../components/common/bits';
@@ -13,7 +13,7 @@ const REL_LABEL: Record<string, string> = { FOLLOWER: 'Follower', CC: 'CC', TAGG
 
 async function download(id: number, name: string, toast: (m: string, k?: 'ok' | 'bad') => void) {
   try {
-    const res = await fetch(`/api/attachments/${id}/download`, { headers: { Authorization: `Bearer ${getToken() ?? ''}` } });
+    const res = await fetch(apiUrl(`/attachments/${id}/download`), { headers: await authHeaders() });
     if (!res.ok) throw new Error((await res.json().catch(() => null))?.message ?? `Download failed (HTTP ${res.status})`);
     const url = URL.createObjectURL(await res.blob());
     const a = document.createElement('a');
@@ -68,11 +68,11 @@ function ActionBar({ t }: { t: Detail }) {
             {m.transitions.map((x) => <option key={x.status} value={x.status}>→ {x.status} · {x.ui}</option>)}
           </select>
         </label>
-        <label>Priority{' '}
-          <select className="in" id="pri-sel" value={t.priority} disabled={t.closed} onChange={(e) => act.run(() => api(`/tickets/${t.key}/priority`, { method: 'PATCH', body: { priority: e.target.value } }))}>
+        {m.canSeePriority && <label>Priority{' '}
+          <select className="in" id="pri-sel" value={t.priority ?? ''} disabled={t.closed} onChange={(e) => act.run(() => api(`/tickets/${t.key}/priority`, { method: 'PATCH', body: { priority: e.target.value } }))}>
             {m.priorities.map((p) => <option key={p}>{p}</option>)}
           </select>
-        </label>
+        </label>}
         <button className="btn" disabled={t.closed} onClick={() => set({ modal: { type: 'reassign', key: t.key } })}><Icon n="users" s={15} />Reassign</button>
         <button className="btn warn" disabled={t.closed || !m.canEscalate} onClick={() => set({ modal: { type: 'escalate', key: t.key } })}><Icon n="up" s={15} />Escalate{t.escalationLevel ? ` (L${(t.ladderBase ?? 0) + t.escalationLevel})` : ''}</button>
         {!t.closed && !m.pending && <button className="btn" onClick={() => set({ modal: { type: 'close', key: t.key, to: m.closing[0] } })}><Icon n="check" s={15} />{m.stm ? 'Resolve' : 'Close'}</button>}
@@ -188,7 +188,7 @@ function LeftColumn({ t }: { t: Detail }) {
           <dt>Helpdesk</dt><dd><HdBadge hd={t.helpdesk} /></dd>
           <dt>{sf ? 'Type' : 'Category'}</dt><dd>{t.categoryName}</dd>
           <dt>{sf ? 'Reason' : 'Sub-category'}</dt><dd>{t.subCategory}</dd>
-          <dt>Priority</dt><dd><PriFlag p={t.priority} /> {t.helpdesk === 'HR' && <span className="muted" style={{ fontSize: 12 }}>set by category</span>}</dd>
+          {m.canSeePriority && <><dt>Priority</dt><dd><PriFlag p={t.priority} /> {t.helpdesk === 'HR' && <span className="muted" style={{ fontSize: 12 }}>set by category</span>}</dd></>}
           <dt>Raised by</dt><dd><Who p={t.requester} /> <span className="muted" style={{ fontSize: 12 }}>{t.requesterDept}</span></dd>
           <dt>{sf ? 'Case owner' : 'Assigned to'}</dt><dd><Who p={t.assignee} /></dd>
           <dt>Created</dt><dd>{fdt(t.createdAt)}</dd><dt>Last updated</dt><dd>{fdt(t.updatedAt)}</dd>
@@ -402,7 +402,7 @@ export default function TicketDetailPage() {
         </div>
         <h2>{t.title}</h2>
         <div className="row">
-          <Pill t={t} /><PriFlag p={t.priority} />
+          <Pill t={t} />{m.canSeePriority && <PriFlag p={t.priority} />}
           {t.escalationLevel > 0 && <EscBadge lvl={t.escalationLevel} label={`Escalated · Level ${(t.ladderBase ?? 0) + t.escalationLevel}`} />}
           {!t.slaStarted && !t.closed
             ? <span className="sla pause" style={{ flexDirection: 'row', gap: 6, fontSize: 12.5 }}>SLA <small>starts after approval</small></span>

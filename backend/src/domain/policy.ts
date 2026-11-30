@@ -8,8 +8,8 @@ export const SF_DEPTS = ['Sales', 'Presales', 'Solutions'];
 export const WORK_ROLES: Role[] = ['HR_AGENT', 'LND_HEAD', 'LND_COORD', 'SF_ADMIN', 'IT_AGENT', 'IT_HEAD', 'ADM_AGENT', 'ADM_HEAD', 'HD_ADMIN'];
 export const HEAD_ROLES: Role[] = ['LND_HEAD', 'IT_HEAD', 'ADM_HEAD', 'HD_ADMIN', 'AUDITOR', 'SF_ADMIN', 'HRLND_ADMIN'];
 export const APPROVER_ROLES: Role[] = ['MANAGER', 'LND_HEAD', 'HRLND_ADMIN', 'IT_HEAD', 'ADM_HEAD', 'HD_ADMIN'];
-/** TC: when false, priority is hidden from plain requesters everywhere (staff still see it). */
-export const PRIORITY_VISIBLE_TO_REQUESTER = true;
+/** Priority is operational-only: requesters never see it, even when they hold an operational role. */
+export const PRIORITY_VISIBLE_TO_REQUESTER = false;
 /** Helpdesks that use the Resolve → confirm → Closed model (the L&D style). */
 export const STM_HDS: Helpdesk[] = ['LND', 'IT', 'ADM'];
 
@@ -31,7 +31,10 @@ export const adminHds = (u: Principal): Helpdesk[] => (has(u, 'HD_ADMIN') ? [...
 export const isWorker = (u: Principal) => WORK_ROLES.some((r) => has(u, r));
 export const isHeadish = (u: Principal) => HEAD_ROLES.some((r) => has(u, r));
 export const isApprover = (u: Principal) => APPROVER_ROLES.some((r) => has(u, r));
+export const canSeePriorityOverview = (u: Principal) => !has(u, 'AUDITOR') && (has(u, 'HD_ADMIN') || isWorker(u) || isApprover(u));
 export const stm = (t: Pick<TicketCtx, 'helpdesk'>) => STM_HDS.includes(t.helpdesk);
+export const canRequesterCancel = (u: Principal, t: Pick<TicketCtx, 'helpdesk' | 'requesterId'> & { closed: boolean }) =>
+  t.requesterId === u.id && !t.closed && (stm(t) || t.helpdesk === 'HR');
 
 export const relOf = (t: TicketCtx, id: string) => t.followers.find((f) => f.userId === id)?.relation;
 export const chainOf = (t: TicketCtx) => [...t.approvals].sort((a, b) => a.seq - b.seq);
@@ -52,6 +55,18 @@ export function approvalStage(u: Principal, t: TicketCtx): string | null {
   const cur = chainOf(t).find((a) => a.status !== 'Approved');
   if (!cur || cur.status !== 'Pending') return null;
   return canApproveStep(u, t, cur.step) ? cur.step : null;
+}
+
+/** Priority is internal: requesters never see it, even when they also hold an operational role. */
+export function canSeePriority(u: Principal, t: TicketCtx, view?: string): boolean {
+  if (t.requesterId === u.id) return false;
+  if (view && ['mine', 'following', 'history'].includes(view)) return false;
+  if (has(u, 'AUDITOR')) return false;
+  if (has(u, 'HD_ADMIN')) return true;
+  if (approvalStage(u, t)) return true;
+  if (t.assigneeId === u.id) return true;
+  if (t.category?.leadId === u.id || t.category?.ownerId === u.id) return true;
+  return false;
 }
 
 export function canView(u: Principal, t: TicketCtx): boolean {
@@ -149,7 +164,7 @@ export function reopenInfo(t: TicketCtx & { closed: boolean; categoryName: strin
 
 /** Views offered in the My Tickets scope switch. */
 export function viewsFor(u: Principal): [string, string][] {
-  const v: [string, string][] = [['mine', 'Raised by me'], ['following', "Following / CC'd"]];
+  const v: [string, string][] = [['mine', 'Raised by me']];
   const add = (k: string, l: string) => {
     if (!v.some((x) => x[0] === k)) v.push([k, l]);
   };

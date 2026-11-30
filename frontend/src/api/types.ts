@@ -2,14 +2,14 @@ export type Hd = 'HR' | 'LND' | 'IT' | 'ADM' | 'SF';
 export interface PersonRef { id: string; name: string; isQueue: boolean; dept: string | null; title: string | null }
 export interface Sla { cls: 'ok' | 'soon' | 'over' | 'pause'; txt: string; due: string; usedPct?: number }
 export interface ListItem {
-  key: string; helpdesk: Hd; title: string; categoryKey: string; categoryName: string; subCategory: string; priority: string; status: string;
+  key: string; helpdesk: Hd; title: string; categoryKey: string; categoryName: string; subCategory: string; priority: string | null; status: string;
   uiStatus: string; pill: { cls: string; label: string }; closed: boolean; closeResponse: string | null; requester: PersonRef; assignee: PersonRef;
   closedBy: PersonRef | null; createdAt: string; updatedAt: string; closedAt: string | null; sla: Sla; confidential: boolean; escalationLevel: number;
   reopen: { ok: boolean; short: string }; relation: { relation: string; addedBy: string } | null; fields: { learningItem: string | null; learningSource: string | null };
 }
 export interface ListResponse {
   view: string; tab: 'open' | 'closed'; sort: string; dir: 'asc' | 'desc'; page: number; pages: number; size: number; total: number;
-  counts: { open: number; closed: number }; rows: ListItem[];
+  counts: { open: number; closed: number }; priorityVisible: boolean; rows: ListItem[];
   options: { views: [string, string][]; categories: [string, string][]; statuses: string[] }; flagLabel: string | null;
 }
 export interface Me {
@@ -58,7 +58,7 @@ export interface Detail extends Omit<ListItem, 'fields'> {
   asgHist: { to: string; at: string; how: string; coverFor?: string }[];
   me: {
     role: string; roleTxt: string; canWork: boolean; isRequester: boolean; relation: string | null; readOnly: boolean; canAddPeople: boolean; canInternal: boolean;
-    approvalStage: string | null; isHelpdeskAdmin: boolean; transitions: { status: string; ui: string }[]; closing: string[]; priorities: string[]; canEscalate: boolean;
+    approvalStage: string | null; isHelpdeskAdmin: boolean; canSeePriority: boolean; transitions: { status: string; ui: string }[]; closing: string[]; priorities: string[]; canEscalate: boolean;
     canCancel: boolean; canConfirm: boolean; reopen: { ok: boolean; short: string; why?: string }; canFollow: boolean; canComment: boolean; reopenDays: number; stm: boolean;
     waiting: boolean; pending: boolean; agents: { id: string; name: string; title: string | null; away: boolean }[];
   };
