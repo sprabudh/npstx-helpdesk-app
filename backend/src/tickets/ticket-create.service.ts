@@ -34,12 +34,6 @@ export interface UploadedFileLike {
 
 /** Files: up to 5 per ticket, 10 MB each, these types (same as the artifact). */
 export const FILE_RULES = { maxFiles: 5, maxBytes: 10 * 1024 * 1024, allowed: /\.(pdf|png|jpe?g|gif|docx?|xlsx?|pptx?|txt|csv)$/i };
-const HD_FIELD_KEYS: Record<string, string[]> = {
-  HR: ['payMonth', 'datesAffected', 'claimId', 'location'],
-  LND: ['learningSource', 'learningItem', 'sessionAt', 'justification', 'problem', 'device'],
-  SF: ['account', 'oppId', 'record', 'impact'],
-};
-const LND_SOURCE_CATS = ['CONTENT', 'CERT', 'SESSION', 'ACCESS', 'ENROL'];
 const URGENCY_PRI: Record<string, string> = { 'Can wait': 'Low', Today: 'Medium', 'Immediately (safety risk)': 'High' };
 
 export function checkFiles(files: UploadedFileLike[], already = 0) {
@@ -107,23 +101,6 @@ export class TicketCreateService {
     if (c && f.sub && !c.subs.includes(f.sub)) err.sub = 'Choose a sub-category.';
     if ((f.title ?? '').length > 150) err.title = 'Keep the title to 150 characters.';
     if (hd === 'HR') req('location');
-    if (hd === 'LND') {
-      if (!f.reqType) err.reqType = 'Choose a request type.';
-      if (f.reqType === 'course') {
-        req('learningSource');
-        req('learningItem');
-        req('justification', 'Explain why you need this course.');
-      } else if (f.cat) {
-        req('problem', 'Describe the page, error and steps.');
-        if (LND_SOURCE_CATS.includes(f.cat)) req('learningSource');
-        if (f.cat === 'SESSION') req('sessionAt', 'Add the session date and time.');
-      }
-    }
-    if (hd === 'SF') {
-      if (c?.needsRecord) req('record', 'Add the record link or ID.');
-      if (c?.needsImpact) req('impact', 'Describe the business need and impact.');
-      if (f.oppId && !/^006[A-Za-z0-9]{12}([A-Za-z0-9]{3})?$/.test(f.oppId.trim())) err.oppId = 'Opportunity IDs start with 006 and have 15 or 18 characters.';
-    }
     if (c) {
       const today = istDate(clock.now());
       for (const x of this.cfg.formFields(hd, c.key)) {
@@ -134,6 +111,8 @@ export class TicketCreateService {
           if (cv) {
             if (x.pattern && !new RegExp(x.pattern, x.patternFlags ?? '').test(cv)) err[x.key] = x.patternMessage ?? 'Check the format.';
             else if (x.min !== null && Number(cv) < x.min) err[x.key] = `Enter ${x.min} or more.`;
+            else if (x.validation?.notPast && cv < today) err[x.key] = x.validation.message;
+            else if (x.validation?.gteField && f[x.validation.gteField] && cv < String(f[x.validation.gteField])) err[x.key] = x.validation.message;
             else if (x.type === 'select' && x.options && !x.options.includes(cv)) err[x.key] = 'Pick one of the options.';
           }
           continue;
@@ -179,25 +158,20 @@ export class TicketCreateService {
 
     // fields kept on the ticket
     const fields: Record<string, string> = {};
-    const custom = this.cfg.formFields(hd, c.key).filter((x) => x.custom);
-    if (['IT', 'ADM'].includes(hd)) {
-      for (const x of this.cfg.formFields(hd, c.key).filter((x) => !x.custom && (!x.showWhen || evalCond(x.showWhen, f)))) {
-        const v = f[x.key];
-        if (v) fields[x.key] = x.type === 'person' ? this.cfg.name(v) : x.type === 'datetime-local' ? String(v).replace('T', ' ') : String(v);
-      }
-    } else {
-      for (const k of HD_FIELD_KEYS[hd] ?? []) if (f[k]) fields[k] = k === 'sessionAt' ? String(f[k]).replace('T', ' ') : String(f[k]);
-      if (hd === 'LND') fields.requestType = course ? 'Course request' : 'Portal problem';
+    for (const x of this.cfg.formFields(hd, c.key).filter((x) => x.custom && (!x.showWhen || evalCond(x.showWhen, f)))) {
+      const v = f[x.key];
+      if (v) fields[x.key] = x.type === 'person' ? this.cfg.name(v) : x.type === 'datetime-local' ? String(v).replace('T', ' ') : String(v);
     }
-    for (const x of custom) if (f[x.key]) fields[x.key] = String(f[x.key]);
+    if (f.location) fields.location = String(f.location);
+    if (hd === 'LND') fields.requestType = course ? 'Course request' : 'Portal problem';
 
-    // followers: CC list (only people who can use this helpdesk) and HR manager CC
+    // followers: CC list (only people who can use this helpdesk) and manager CC
     const ccIds = [...new Set(input.cc ?? [])].filter((id) => {
       const p = this.cfg.person(id);
       return p && !p.isQueue && id !== u.id && hdAllowed(p, hd);
     });
     const followers = ccIds.map((id) => ({ userId: id, relation: 'CC', addedById: u.id }));
-    if (hd === 'HR' && input.mgrCc && u.managerId && !ccIds.includes(u.managerId)) followers.unshift({ userId: u.managerId, relation: 'CC', addedById: u.id });
+    if (input.mgrCc && u.managerId && !ccIds.includes(u.managerId)) followers.unshift({ userId: u.managerId, relation: 'CC', addedById: u.id });
 
     let related: string | null = null;
     if (input.related) {

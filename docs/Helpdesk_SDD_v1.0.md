@@ -970,116 +970,169 @@ Salesforce Reopen stays `—`: the Admin console shows `N/A · Salesforce`, beca
 
 ### 6.2 Form fields
 
-Core fields per helpdesk (locked, shown in the Admin console):
+Core fields (locked, shown in the Admin console) are identical for every helpdesk: Category · Sub-category · Title · Description · Location · Manager CC and followers · Attachments. Salesforce labels the first three as Type · Reason · Subject.
 
-| Helpdesk | Core fields |
-|---|---|
-| HR | Category · Sub-category · Title · Description · Location · Manager CC and followers · Attachments |
-| L&D | Request type · Category · Sub-category · Platform / learning source · Course name / learning item · Session date and time (sessions) · Business justification (course requests) · Problem details (portal problems) · Device and browser · Priority · Title · Description · CC colleagues · Attachments |
-| IT and Support | Category · Sub-category · Priority · Title · Description · CC colleagues · Attachments · Related ticket |
-| Admin Desk | Category · Sub-category · Priority · Title · Description · CC colleagues · Attachments · Related ticket |
-| Salesforce | Type · Reason · Account name · Opportunity ID · Record link or ID · Business need and impact (enhancements) · Priority · Subject · Description · CC colleagues · Attachments |
-
-Category fields (`custom = no`, defined by the SDD and locked) and custom fields added in the Admin console (`custom = yes`). Conditions use `field op value`; the raise form and the server evaluate the same JSON.
+Every other field is a category field added through the Admin console (`custom = yes`) and is editable, required-toggleable, deactivatable and removable. A field with category `ALL` applies to the whole helpdesk. Conditions use `field op value`; the raise form and the server evaluate the same JSON.
 
 #### HR
 
 | Category | Key | Label | Type | Options | Required | Shown when | Default | Rules and hints | Custom |
 |---|---|---|---|---|---|---|---|---|---|
-| LEAVE | `datesAffected` | Date(s) affected | Short text |  | no |  |  | placeholder "e.g. 21–23 Oct 2026" | yes |
 | PAY | `payMonth` | Payslip / salary month | Month |  | yes |  |  |  | yes |
+| LEAVE | `datesAffected` | Date(s) affected | Short text |  | no |  |  | placeholder "e.g. 21–23 Oct 2026" | yes |
 | REIMB | `claimId` | Claim ID | Short text |  | yes |  |  | placeholder "e.g. CLM-20431" | yes |
 
 #### L&D
 
 | Category | Key | Label | Type | Options | Required | Shown when | Default | Rules and hints | Custom |
 |---|---|---|---|---|---|---|---|---|---|
+| ALL | `reqType` | Request type | Dropdown | course / portal / Course request / Portal problem | yes |  |  |  | yes |
+| COURSE | `learningItem` | Course name / learning item | Short text |  | yes |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| COURSE | `learningSource` | Platform / learning source | Dropdown | LinkedIn Learning / Internal course / Skillup Lounge / Instructor-led training session | yes |  |  |  | yes |
+| COURSE | `justification` | Business justification | Long text |  | yes |  |  | placeholder "Why do you need this course?" | yes |
+| ACCESS | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| ACCESS | `learningSource` | Platform / learning source | Dropdown | LinkedIn Learning / Internal course / Skillup Lounge / Instructor-led training session | yes |  |  |  | yes |
+| ACCESS | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| ACCESS | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
+| ENROL | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| ENROL | `learningSource` | Platform / learning source | Dropdown | LinkedIn Learning / Internal course / Skillup Lounge / Instructor-led training session | yes |  |  |  | yes |
+| ENROL | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| ENROL | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
+| CONTENT | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| CONTENT | `learningSource` | Platform / learning source | Dropdown | LinkedIn Learning / Internal course / Skillup Lounge / Instructor-led training session | yes |  |  |  | yes |
+| CONTENT | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| CONTENT | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
+| CERT | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| CERT | `learningSource` | Platform / learning source | Dropdown | LinkedIn Learning / Internal course / Skillup Lounge / Instructor-led training session | yes |  |  |  | yes |
+| CERT | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| CERT | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
+| SESSION | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| SESSION | `learningSource` | Platform / learning source | Dropdown | LinkedIn Learning / Internal course / Skillup Lounge / Instructor-led training session | yes |  |  |  | yes |
+| SESSION | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| SESSION | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
+| SESSION | `sessionAt` | Session date and time | Date and time |  | yes |  |  |  | yes |
 | REPORTS | `reportPeriod` | Report period | Dropdown | Last month / Last quarter / This year | no |  |  |  | yes |
+| REPORTS | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| REPORTS | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| REPORTS | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
+| FEEDBACK | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| FEEDBACK | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| FEEDBACK | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
+| OTHER | `learningItem` | Course name / learning item | Short text |  | no |  |  | placeholder "e.g. Kubernetes Essentials" | yes |
+| OTHER | `problem` | Problem details | Long text |  | yes |  |  | placeholder "Page, error message, steps to repeat" | yes |
+| OTHER | `device` | Device and browser | Short text |  | no |  |  | placeholder "e.g. Chrome 130 · Windows 11" | yes |
 
 #### IT and Support
 
 | Category | Key | Label | Type | Options | Required | Shown when | Default | Rules and hints | Custom |
 |---|---|---|---|---|---|---|---|---|---|
-| HW | `deviceType` | Device type | Dropdown | Laptop / Desktop / Monitor / Keyboard or mouse / Headset / Docking station / Other | yes |  |  |  | no |
-| HW | `assetTag` | Asset tag | Short text |  | sub not in [New asset request] | sub not in [New asset request] |  | pattern: Use the tag on the asset sticker, for example NPX-LT-0412. · Printed on the sticker under the device. · placeholder "NPX-LT-0412" | no |
-| HW | `errorMsg` | Error message or what you see | Short text |  | no | sub in [Laptop or desktop issue / Replacement or repair] |  | placeholder "e.g. Screen flickers, then goes black" | no |
-| HW | `impact` | Impact | Dropdown | Only me / My team / Many people | yes |  | Only me |  | no |
-| HW | `location` | Location | Dropdown | Mumbai HQ / Pune / Bengaluru / Remote | yes |  |  |  | no |
-| SW | `swName` | Software name | Short text |  | yes |  |  | placeholder "e.g. Postman" | no |
-| SW | `swVersion` | Version | Short text |  | no |  |  | placeholder "e.g. 11.2 or latest" | no |
-| SW | `justification` | Business justification | textarea |  | sub in [Install new software / Software licence request] | sub in [Install new software / Software licence request] |  |  | no |
-| SW | `assetTag` | Asset tag of the device | Short text |  | no |  |  | pattern: Use the tag on the asset sticker, for example NPX-LT-0412. · placeholder "NPX-LT-0412" | no |
-| ACC | `accSystem` | System | Dropdown | Shared drive / VPN / Jira / Confluence / GitHub / ERP (SAP) / Other | yes |  |  |  | no |
-| ACC | `folderPath` | Folder path | Short text |  | accSystem = Shared drive | accSystem = Shared drive |  | placeholder "\\fs01\Finance" | no |
-| ACC | `accessLevel` | Access level | Dropdown | Read / Write / Admin | yes |  |  | Admin also needs IT head approval. | no |
-| ACC | `duration` | Duration | Dropdown | 30 days / 90 days / Permanent | yes |  | 90 days |  | no |
-| ACC | `approver` | Approver | person |  | yes |  | my manager | Defaults to your manager. | no |
-| ACCT | `acctSystem` | Which sign-in | Dropdown | Windows sign-in / Microsoft 365 / SSO portal / Email mailbox / Other | yes |  |  |  | no |
-| ACCT | `username` | Username or email | Short text |  | no |  |  | placeholder "name@npstx.com" | no |
-| NET | `connType` | Connection type | Dropdown | Wi-Fi / LAN or ethernet / VPN | yes |  |  |  | no |
-| NET | `location` | Location | Dropdown | Mumbai HQ / Pune / Bengaluru / Remote | yes |  |  |  | no |
-| NET | `floor` | Floor | Short text |  | no |  |  | placeholder "e.g. 3" | no |
-| NET | `affected` | Who is affected | Dropdown | Only me / My team / Whole floor | yes |  | Only me |  | no |
-| EMAIL | `tool` | Tool | Dropdown | Outlook / Teams / Calendar / Distribution list / Shared mailbox | yes |  |  |  | no |
-| EMAIL | `mailboxName` | List or mailbox name | Short text |  | tool in [Distribution list / Shared mailbox] | tool in [Distribution list / Shared mailbox] |  | placeholder "e.g. qa-team@npstx.com" | no |
-| SEC | `incidentAt` | When did it happen | Date and time |  | yes |  |  |  | no |
-| SEC | `assetTag` | Affected device asset tag | Short text |  | no |  |  | pattern: Use the tag on the asset sticker, for example NPX-LT-0412. · placeholder "NPX-LT-0412" | no |
-| NJ | `njName` | New joiner name | Short text |  | yes |  |  |  | no |
-| NJ | `njDate` | Joining date | Date |  | yes |  |  | Pick today or a later date. | no |
-| NJ | `njRole` | Role and team | Short text |  | yes |  |  | placeholder "e.g. QA Engineer, Payments" | no |
-| NJ | `laptopType` | Laptop type | Dropdown | Standard / Developer / Designer | yes |  | Standard |  | no |
+| ALL | `related` | Related ticket | Short text |  | no |  |  | placeholder "e.g. IT-000123" | yes |
+| HW | `deviceType` | Device type | Dropdown | Laptop / Desktop / Monitor / Keyboard or mouse / Headset / Docking station / Other | yes |  |  |  | yes |
+| HW | `assetTag` | Asset tag | Short text |  | sub not in [New asset request] | sub not in [New asset request] |  | Printed on the sticker under the device. · placeholder "NPX-LT-0412" · Use the tag on the asset sticker, for example NPX-LT-0412. | yes |
+| HW | `errorMsg` | Error message or what you see | Short text |  | no | sub in [Laptop or desktop issue / Replacement or repair] |  | placeholder "e.g. Screen flickers, then goes black" | yes |
+| HW | `impact` | Impact | Dropdown | Only me / My team / Many people | yes |  | Only me |  | yes |
+| SW | `swName` | Software name | Short text |  | yes |  |  | placeholder "e.g. Postman" | yes |
+| SW | `swVersion` | Version | Short text |  | no |  |  | placeholder "e.g. 11.2 or latest" | yes |
+| SW | `justification` | Business justification | Long text |  | sub in [Install new software / Software licence request] | sub in [Install new software / Software licence request] |  |  | yes |
+| SW | `assetTag` | Asset tag of the device | Short text |  | no |  |  | placeholder "NPX-LT-0412" · Use the tag on the asset sticker, for example NPX-LT-0412. | yes |
+| ACC | `accSystem` | System | Dropdown | Shared drive / VPN / Jira / Confluence / GitHub / ERP (SAP) / Other | yes |  |  |  | yes |
+| ACC | `folderPath` | Folder path | Short text |  | System = Shared drive | System = Shared drive |  | placeholder "\\fs01\Finance" | yes |
+| ACC | `accessLevel` | Access level | Dropdown | Read / Write / Admin | yes |  |  | Admin also needs IT head approval. | yes |
+| ACC | `duration` | Duration | Dropdown | 30 days / 90 days / Permanent | yes |  | 90 days |  | yes |
+| ACC | `approver` | Approver | Person |  | yes |  | my manager | Defaults to your manager. | yes |
+| ACCT | `acctSystem` | Which sign-in | Dropdown | Windows sign-in / Microsoft 365 / SSO portal / Email mailbox / Other | yes |  |  |  | yes |
+| ACCT | `username` | Username or email | Short text |  | no |  |  | placeholder "name@npstx.com" | yes |
+| NET | `connType` | Connection type | Dropdown | Wi-Fi / LAN or ethernet / VPN | yes |  |  |  | yes |
+| NET | `floor` | Floor | Short text |  | no |  |  | placeholder "e.g. 3" | yes |
+| NET | `affected` | Who is affected | Dropdown | Only me / My team / Whole floor | yes |  | Only me |  | yes |
+| EMAIL | `tool` | Tool | Dropdown | Outlook / Teams / Calendar / Distribution list / Shared mailbox | yes |  |  |  | yes |
+| EMAIL | `mailboxName` | List or mailbox name | Short text |  | Tool in [Distribution list / Shared mailbox] | Tool in [Distribution list / Shared mailbox] |  | placeholder "e.g. qa-team@npstx.com" | yes |
+| SEC | `incidentAt` | When did it happen | Date and time |  | yes |  |  |  | yes |
+| SEC | `assetTag` | Affected device asset tag | Short text |  | no |  |  | placeholder "NPX-LT-0412" · Use the tag on the asset sticker, for example NPX-LT-0412. | yes |
+| NJ | `njName` | New joiner name | Short text |  | yes |  |  |  | yes |
+| NJ | `njDate` | Joining date | Date |  | yes |  |  | Pick today or a later date. | yes |
+| NJ | `njRole` | Role and team | Short text |  | yes |  |  | placeholder "e.g. QA Engineer, Payments" | yes |
+| NJ | `laptopType` | Laptop type | Dropdown | Standard / Developer / Designer | yes |  | Standard |  | yes |
 
 #### Admin Desk
 
 | Category | Key | Label | Type | Options | Required | Shown when | Default | Rules and hints | Custom |
 |---|---|---|---|---|---|---|---|---|---|
-| FAC | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | no |
-| FAC | `floor` | Floor | Short text |  | yes |  |  | placeholder "e.g. 5" | no |
-| FAC | `spot` | Exact location | Short text |  | yes |  |  | placeholder "e.g. Near meeting room Everest" | no |
-| FAC | `urgency` | Urgency | Dropdown | Can wait / Today / Immediately (safety risk) | yes |  | Today | Sets the suggested priority. | no |
-| SEAT | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | no |
-| SEAT | `floor` | Preferred floor | Short text |  | no |  |  | placeholder "e.g. 4" | no |
-| SEAT | `zone` | Team or zone | Short text |  | no |  |  | placeholder "e.g. Near the QA team" | no |
-| SEAT | `neededFrom` | Needed from | Date |  | yes |  |  | Pick today or a later date. | no |
-| TRAVEL | `fromCity` | From | Short text |  | yes |  |  | placeholder "e.g. Mumbai" | no |
-| TRAVEL | `toCity` | To | Short text |  | yes |  |  | placeholder "e.g. Bengaluru" | no |
-| TRAVEL | `departDate` | Departure date | Date |  | yes |  |  | Pick today or a later date. | no |
-| TRAVEL | `returnDate` | Return date | Date |  | no |  |  | Return date must be on or after the departure date. | no |
-| TRAVEL | `purpose` | Purpose | Dropdown | Client visit / Internal meeting / Training / Conference | yes |  |  |  | no |
-| TRAVEL | `travellers` | Travellers | Number |  | yes |  | 1 | min 1 | no |
-| TRAVEL | `approver` | Approver | person |  | yes |  | my manager | Defaults to your manager. | no |
-| TRANS | `location` | Location | Dropdown | Mumbai HQ / Pune / Bengaluru / Remote | yes |  |  |  | no |
-| TRANS | `vehicleNo` | Vehicle registration | Short text |  | sub = Parking slot | sub = Parking slot |  | pattern: Use the registration format, for example MH 02 AB 1234. · placeholder "MH 02 AB 1234" | no |
-| TRANS | `shiftTime` | Shift or drop time | Short text |  | no | sub filled and sub ≠ Parking slot |  | placeholder "e.g. 22:30" | no |
-| STAT | `item` | Item | Short text |  | yes |  |  | placeholder "e.g. A4 notebooks" | no |
-| STAT | `qty` | Quantity | Number |  | yes |  | 1 | min 1 | no |
-| STAT | `building` | Deliver to | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | no |
-| IDC | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | no |
-| IDC | `cardNo` | Card number | Short text |  | no | sub filled and sub ≠ New ID card |  | placeholder "Printed on the back" | no |
-| IDC | `area` | Restricted area | Short text |  | sub = Access to a restricted area | sub = Access to a restricted area |  | placeholder "e.g. Server room, Tower A" | no |
-| VIS | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | no |
-| VIS | `visitDate` | Date | Date |  | yes |  |  | Pick today or a later date. | no |
-| VIS | `visitorNames` | Visitor names | Short text |  | sub = Visitor pass | sub = Visitor pass |  | placeholder "Comma separated" | no |
-| COUR | `recipient` | Recipient name | Short text |  | yes |  |  |  | no |
-| COUR | `destCity` | Destination city | Short text |  | yes |  |  |  | no |
-| COUR | `weightKg` | Approx. weight (kg) | Number |  | no |  |  | min 0 | no |
-| COUR | `dispatchBy` | Dispatch by | Date |  | no |  |  | Pick today or a later date. | no |
-| HK | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | no |
-| HK | `floor` | Floor | Short text |  | yes |  |  | placeholder "e.g. 4" | no |
-| HK | `spot` | Exact location | Short text |  | no |  |  | placeholder "e.g. Pantry near lifts" | no |
-| PUR | `itemService` | Item or service | Short text |  | yes |  |  |  | no |
-| PUR | `cost` | Estimated cost (₹) | Number |  | yes |  |  | min 1 | no |
-| PUR | `vendor` | Preferred vendor | Short text |  | no |  |  | placeholder "Optional" | no |
-| PUR | `justification` | Business justification | textarea |  | yes |  |  |  | no |
-| PUR | `neededBy` | Needed by | Date |  | no |  |  | Pick today or a later date. | no |
+| ALL | `related` | Related ticket | Short text |  | no |  |  | placeholder "e.g. ADM-000123" | yes |
+| FAC | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | yes |
+| FAC | `floor` | Floor | Short text |  | yes |  |  | placeholder "e.g. 5" | yes |
+| FAC | `spot` | Exact location | Short text |  | yes |  |  | placeholder "e.g. Near meeting room Everest" | yes |
+| FAC | `urgency` | Urgency | Dropdown | Can wait / Today / Immediately (safety risk) | yes |  | Today | Sets the priority for this request automatically. | yes |
+| SEAT | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | yes |
+| SEAT | `floor` | Preferred floor | Short text |  | no |  |  | placeholder "e.g. 4" | yes |
+| SEAT | `zone` | Team or zone | Short text |  | no |  |  | placeholder "e.g. Near the QA team" | yes |
+| SEAT | `neededFrom` | Needed from | Date |  | yes |  |  | Pick today or a later date. | yes |
+| TRAVEL | `fromCity` | From | Short text |  | yes |  |  | placeholder "e.g. Mumbai" | yes |
+| TRAVEL | `toCity` | To | Short text |  | yes |  |  | placeholder "e.g. Bengaluru" | yes |
+| TRAVEL | `departDate` | Departure date | Date |  | yes |  |  | Pick today or a later date. | yes |
+| TRAVEL | `returnDate` | Return date | Date |  | no |  |  | Return date must be on or after the departure date. | yes |
+| TRAVEL | `purpose` | Purpose | Dropdown | Client visit / Internal meeting / Training / Conference | yes |  |  |  | yes |
+| TRAVEL | `travellers` | Travellers | Number |  | yes |  | 1 | min 1 | yes |
+| TRAVEL | `approver` | Approver | Person |  | yes |  | my manager | Defaults to your manager. | yes |
+| TRANS | `vehicleNo` | Vehicle registration | Short text |  | sub = Parking slot | sub = Parking slot |  | placeholder "MH 02 AB 1234" · Use the registration format, for example MH 02 AB 1234. | yes |
+| TRANS | `shiftTime` | Shift or drop time | Short text |  | no | sub set and sub ≠ Parking slot |  | placeholder "e.g. 22:30" | yes |
+| STAT | `item` | Item | Short text |  | yes |  |  | placeholder "e.g. A4 notebooks" | yes |
+| STAT | `qty` | Quantity | Number |  | yes |  | 1 | min 1 | yes |
+| STAT | `building` | Deliver to | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | yes |
+| IDC | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | yes |
+| IDC | `cardNo` | Card number | Short text |  | no | sub set and sub ≠ New ID card |  | placeholder "Printed on the back" | yes |
+| IDC | `area` | Restricted area | Short text |  | sub = Access to a restricted area | sub = Access to a restricted area |  | placeholder "e.g. Server room, Tower A" | yes |
+| VIS | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | yes |
+| VIS | `visitDate` | Date | Date |  | yes |  |  | Pick today or a later date. | yes |
+| VIS | `visitorNames` | Visitor names | Short text |  | sub = Visitor pass | sub = Visitor pass |  | placeholder "Comma separated" | yes |
+| COUR | `recipient` | Recipient name | Short text |  | yes |  |  |  | yes |
+| COUR | `destCity` | Destination city | Short text |  | yes |  |  |  | yes |
+| COUR | `weightKg` | Approx. weight (kg) | Number |  | no |  |  | min 0 | yes |
+| COUR | `dispatchBy` | Dispatch by | Date |  | no |  |  | Pick today or a later date. | yes |
+| HK | `building` | Building | Dropdown | Mumbai HQ · Tower A / Mumbai HQ · Tower B / Pune · Hinjewadi / Bengaluru · Whitefield | yes |  |  |  | yes |
+| HK | `floor` | Floor | Short text |  | yes |  |  | placeholder "e.g. 4" | yes |
+| HK | `spot` | Exact location | Short text |  | no |  |  | placeholder "e.g. Pantry near lifts" | yes |
+| PUR | `itemService` | Item or service | Short text |  | yes |  |  |  | yes |
+| PUR | `cost` | Estimated cost (₹) | Number |  | yes |  |  | min 1 | yes |
+| PUR | `vendor` | Preferred vendor | Short text |  | no |  |  | placeholder "Optional" | yes |
+| PUR | `justification` | Business justification | Long text |  | yes |  |  |  | yes |
+| PUR | `neededBy` | Needed by | Date |  | no |  |  | Pick today or a later date. | yes |
 
 #### Salesforce
 
 | Category | Key | Label | Type | Options | Required | Shown when | Default | Rules and hints | Custom |
 |---|---|---|---|---|---|---|---|---|---|
+| ACCESS | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| ACCESS | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| ACCESS | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| DATA | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| DATA | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| DATA | `record` | Record link or ID | Short text |  | yes |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| REPORTS | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| REPORTS | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| REPORTS | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| LEADS | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| LEADS | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| LEADS | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| INTEG | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| INTEG | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| INTEG | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| ENH | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| ENH | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| ENH | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| ENH | `impact` | Business need and impact | Long text |  | yes |  |  | placeholder "Who needs it, and what it unblocks" | yes |
 | DEFECT | `errorAt` | When did the error happen? | Date and time |  | no |  |  |  | yes |
+| DEFECT | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| DEFECT | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| DEFECT | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| HOWTO | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| HOWTO | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| HOWTO | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
+| OTHER | `account` | Account name | Short text |  | no |  |  | placeholder "e.g. Kestrel Logistics Pvt Ltd" | yes |
+| OTHER | `oppId` | Opportunity ID | Short text |  | no |  |  | placeholder "006… (15 or 18 characters)" · Opportunity IDs start with 006 and have 15 or 18 characters. | yes |
+| OTHER | `record` | Record link or ID | Short text |  | no |  |  | placeholder "Paste the Salesforce record URL or ID" | yes |
 
-HR, L&D and Salesforce core fields with their own keys (stored in `tickets.fields`): `location` (Location), `requestType` (Request type), `learningSource` (Platform / learning source), `learningItem` (Course name / learning item), `sessionAt` (Session date and time), `justification` (Business justification), `problem` (Problem details), `device` (Device and browser), `account` (Account name), `oppId` (Opportunity ID), `record` (Record link or ID), `impact` (Business need and impact).
+Core `location` and derived L&D `requestType`, plus every custom field key, are stored in `tickets.fields`; key labels come from the `fieldLabels` setting. A custom field can be deactivated or removed without changing the ticket history.
 
 ### 6.3 Statuses
 
@@ -2199,7 +2252,7 @@ Not verified in this environment (honest status):
 
 ## Appendix A. Inventory of the v2 mock
 
-Generated from `db/seed/seed-data.json` and `db/seed/helpdesk-config.json` (extracted from the mock's source). Counts: 21 people, 7 queues, 46 tickets, 50 FAQs, 25 notifications, 48 categories, 72 form fields, 7 AI speech samples, 56 AI keyword rules.
+Generated from `db/seed/seed-data.json` and `db/seed/helpdesk-config.json` (extracted from the mock's source). Counts: 21 people, 7 queues, 46 tickets, 50 FAQs, 25 notifications, 48 categories, 133 form fields, 7 AI speech samples, 56 AI keyword rules.
 
 ### A.1 People and queues
 

@@ -325,3 +325,22 @@ REST API (§10.1); testing (§14); differences and open decisions (§20.2, §20.
   `FOLLOWER` relation is inserted for that ticket; the ticket moves from Pending my approval to their
   Following page. Existing follower / CC / tagged relations, requester and assignee are not duplicated.
   **Fact**
+
+---
+
+## 9. Custom field classification
+
+- **One core field set for every helpdesk.** Category, Sub-category, Title, Description, Location,
+  Manager CC and followers, and Attachments are the only locked fields; Salesforce keeps its Type /
+  Reason / Subject labels. **Fact**
+- **All department and category detail fields are now custom.** IT and Admin category fields are
+  `custom = yes`, and the previously hardcoded L&D / Salesforce fields are seeded as editable
+  `form_fields` rows. `category_key = 'ALL'` covers helpdesk-wide fields such as Request type and
+  Related ticket without a schema change. **Fact**
+- **Existing validation and defaults are preserved.** Custom fields now apply the same pattern,
+  minimum, date and cross-field rules, and `defaultValue = mgr` still resolves to the requester's
+  manager. Core Location and manager CC are available on every raise form; HR confidential defaults
+  and non-HR opt-in behaviour are unchanged. **Fact**
+- **Existing databases move with a targeted migration.** `CustomFields1763500000000` flips the old
+  locked rows, removes duplicated Location category rows, inserts the new custom rows and updates
+  the core-field setting without reseeding tickets or users. **Fact**

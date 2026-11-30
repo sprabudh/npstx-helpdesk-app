@@ -10,7 +10,8 @@ import { useUi } from '../store/ui';
 
 type Adm = any;
 const TABS: [string, string, string][] = [['categories', 'Categories', 'file'], ['fields', 'Form fields', 'clip'], ['sla', 'SLA and escalation', 'clock'], ['roles', 'Role mapping', 'users'], ['perf', 'Assignee performance', 'chart']];
-const PREVIEW: Record<string, string[]> = { HR: ['Category', 'Sub-category', 'Title', 'Description'], LND: ['Request type', 'Category', 'Sub-category', 'Learning source and item'], SF: ['Type', 'Reason', 'Account and opportunity', 'Record link'], IT: ['Category', 'Sub-category'], ADM: ['Category', 'Sub-category'] };
+const CORE_PREVIEW = ['Category', 'Sub-category', 'Title', 'Description', 'Location', 'Manager CC and followers', 'Attachments'];
+const PREVIEW: Record<string, string[]> = { HR: CORE_PREVIEW, LND: CORE_PREVIEW, SF: CORE_PREVIEW, IT: CORE_PREVIEW, ADM: CORE_PREVIEW };
 const ROUTING_NOTE: Record<string, string> = {
   HR: 'New tickets in a category route to its lead. Making someone a lead also gives them HR agent access to that category, including confidential ones.',
   IT: 'New tickets route to the category queue or lead. The lead of a confidential category is the only agent who sees it besides the IT head.',
@@ -100,10 +101,8 @@ function Fields({ adm, cfg }: { adm: Adm; cfg: any }) {
   const act = useAdminAction();
   const cats = adm.categories.filter((c: any) => c.helpdesk === a.hd);
   const cat = cats.find((c: any) => c.key === a.cat) ?? cats[0];
-  const all = adm.fields.filter((f: any) => f.helpdesk === a.hd && f.categoryKey === cat.key).sort((x: any, y: any) => x.sortOrder - y.sortOrder);
+  const all = adm.fields.filter((f: any) => f.helpdesk === a.hd && (f.categoryKey === cat.key || f.categoryKey === 'ALL')).sort((x: any, y: any) => x.sortOrder - y.sortOrder);
   const custom = all.filter((f: any) => f.custom);
-  const schema = all.filter((f: any) => !f.custom && f.active);
-  const reqOf = (f: any) => isRequired(f, { sub: '' });
   return (
     <section className="panel adm-sec">
       <div className="adm-head">
@@ -112,7 +111,7 @@ function Fields({ adm, cfg }: { adm: Adm; cfg: any }) {
           <select className="in" id="adm-fcat" value={cat.key} onChange={(e) => set((s) => ({ adm: { ...s.adm, cat: e.target.value } }))}>{cats.map((x: any) => <option key={x.key} value={x.key}>{x.name}{x.active ? '' : ' (disabled)'}</option>)}</select>
         </label>
         <span className="r"><button className="btn primary sm" onClick={() => set({ modal: { type: 'field', hd: a.hd, cat: cat.key } })}><Icon n="plus" s={14} />Add field</button></span>
-        <p>Custom fields appear in the Raise ticket form for this category after the core fields. Core fields come from the SDD and are locked.</p>
+        <p>Custom fields appear in the Raise ticket form for this category after the core fields. Core fields are the same for every helpdesk and are locked.</p>
       </div>
       <div className="cfg-grid">
         <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -134,16 +133,13 @@ function Fields({ adm, cfg }: { adm: Adm; cfg: any }) {
           </div>
           <div>
             <b style={{ fontSize: 13 }}>Core fields</b>
-            <div className="subs" style={{ maxWidth: 'none', marginTop: 6 }}>{[...(adm.coreFields?.[a.hd] ?? cfg.coreFields[a.hd] ?? []), ...schema.map((x: any) => `${x.label} (category field)`)].map((n: string) => <span key={n} className="chip"><Icon n="lock" s={11} />{n}</span>)}</div>
+            <div className="subs" style={{ maxWidth: 'none', marginTop: 6 }}>{(adm.coreFields?.[a.hd] ?? cfg.coreFields[a.hd] ?? []).map((n: string) => <span key={n} className="chip"><Icon n="lock" s={11} />{n}</span>)}</div>
           </div>
         </div>
         <aside className="panel preview" aria-label="Form preview">
           <b style={{ fontSize: 13 }}>Form preview · {cat.name}</b>
           {PREVIEW[a.hd].map((n) => <div key={n} className="pf"><span>{n}</span><i /></div>)}
-          {schema.map((x: any) => <div key={x.id} className="pf"><span>{x.label}{reqOf(x) && <> <b style={{ color: 'var(--bad)' }}>*</b></>}{x.showWhen && <> <span className="muted">(conditional)</span></>}</span><i /></div>)}
           {custom.filter((x: any) => x.active).map((x: any) => <div key={x.id} className="pf custom"><span>{x.label}{isRequired(x, { sub: '' }) && <> <b style={{ color: 'var(--bad)' }}>*</b></>}</span><i /></div>)}
-          {['IT', 'ADM'].includes(a.hd) && <div className="pf"><span>Title, Description</span><i /></div>}
-          <div className="pf"><span>Attachments</span><i /></div>
           <button className="btn sm" onClick={() => set({ drawer: { hd: a.hd, cat: cat.key } })}>Open the real form</button>
         </aside>
       </div>

@@ -187,6 +187,12 @@ describe('Helpdesk API (e2e)', () => {
     const u3 = before.people.find((p: { id: string }) => p.id === 'u3');
     expect(cat).toBeDefined();
     expect(custom).toBeDefined();
+    expect(before.fields.find((f: { helpdesk: string; categoryKey: string; key: string; custom: boolean }) => f.helpdesk === 'IT' && f.categoryKey === 'HW' && f.key === 'deviceType' && f.custom)).toBeDefined();
+    expect(before.fields.find((f: { helpdesk: string; categoryKey: string; key: string; custom: boolean }) => f.helpdesk === 'LND' && f.categoryKey === 'ALL' && f.key === 'reqType' && f.custom)).toBeDefined();
+    expect(before.fields.find((f: { helpdesk: string; categoryKey: string; key: string; custom: boolean }) => f.helpdesk === 'SF' && f.categoryKey === 'ACCESS' && f.key === 'oppId' && f.custom)).toBeDefined();
+    expect(before.fields.some((f: { custom: boolean }) => !f.custom)).toBe(false);
+    const core = 'Category|Sub-category|Title|Description|Location|Manager CC and followers|Attachments';
+    expect(Object.values(before.coreFields).every((list: unknown) => Array.isArray(list) && list.join('|') === core)).toBe(true);
     await http().patch(`/api/admin/categories/${cat.id}/active`).set(as('u20')).send({ active: false }).expect(200);
     let admin = await overview();
     let config = await clientConfig();
