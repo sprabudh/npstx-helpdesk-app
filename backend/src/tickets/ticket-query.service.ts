@@ -6,7 +6,7 @@ import {
   AttachmentEntity, CommentEntity, EventEntity, NotificationEntity, SfCaseEntity, SfCaseTeamEntity, SfChildCaseEntity, TicketEntity,
 } from '../database/entities';
 import {
-  allowedHds, apMgr, approvalStage, canAddPeople, canView, canWork, chainOf, has, isApprover, isHeadish, isReadOnly, isWorker, relOf,
+  allowedHds, apMgr, approvalStage, canAddPeople, canRequesterCancel, canSeePriority, canSeePriorityOverview, canView, canWork, chainOf, has, isApprover, isHeadish, isReadOnly, isWorker, relOf,
   reopenDays, reopenInfo, stm, viewsFor, whyVisible,
 } from '../domain/policy';
 import { isAtRisk, isBreachedRes, isOverdue, slaCounts, slaInfo, uiOf } from '../domain/sla';
@@ -28,6 +28,8 @@ export const FLAG_LABELS: Record<string, string> = {
 };
 const relationGroup = (rel?: string) => (!rel ? null : rel === 'FOLLOWER' ? 'FOLLOWER' : 'CC');
 const legacyRel = (rel?: string) => (rel === 'TAGGED' || rel === 'CASE_TEAM' ? 'CC' : rel);
+const priorityHiddenViews = new Set(['mine', 'following', 'history', 'search']);
+const redactPriorityEvent = (text: string) => (/priority/i.test(text) ? 'Priority changed' : text);
 
 @Injectable()
 export class TicketQueryService {
@@ -86,13 +88,19 @@ export class TicketQueryService {
     const p = this.cfg.person(id);
     return { id, name: p?.name ?? id, isQueue: !!p?.isQueue, dept: p?.dept ?? null, title: p?.title ?? null };
   }
-  listItem(u: Principal, r: Row) {
+  priorityVisible(u: Principal, r: Row, view?: string): boolean {
+    if (view && priorityHiddenViews.has(view)) return false;
+    if (r.t.requesterId === u.id || has(u, 'AUDITOR')) return false;
+    return canSeePriority(u, r.ctx) || this.cfg.queueMembers(r.t.assigneeId).includes(u.id);
+  }
+  listItem(u: Principal, r: Row, view?: string) {
     const t = r.t;
+    const priVisible = this.priorityVisible(u, r, view);
     const ro = reopenInfo({ ...r.ctx, closed: r.closed, categoryName: r.ctx.category?.name ?? t.categoryKey }, clock.nowMs());
     const f = r.ctx.followers.find((x) => x.userId === u.id);
     return {
       key: t.key, helpdesk: t.helpdesk, title: t.title, categoryKey: t.categoryKey, categoryName: r.ctx.category?.name ?? t.categoryKey,
-      subCategory: t.subCategory, priority: t.priority, status: t.status, uiStatus: this.uiStatus(r), pill: this.pill(r), closed: r.closed,
+      subCategory: t.subCategory, priority: priVisible ? t.priority : null, status: t.status, uiStatus: this.uiStatus(r), pill: this.pill(r), closed: r.closed,
       closeResponse: t.closeResponse, requester: this.person(t.requesterId), assignee: this.person(t.assigneeId), closedBy: this.person(t.closedById),
       createdAt: t.createdAt, updatedAt: t.updatedAt, closedAt: t.closedAt, sla: slaInfo(t, r.closed, clock.nowMs()),
       confidential: t.confidential, escalationLevel: t.escalationLevel, reopen: { ok: ro.ok && t.requesterId === u.id, short: ro.short },
@@ -107,6 +115,8 @@ export class TicketQueryService {
     const assignedViews: [string, string][] = [['assigned', 'Assigned to me'], ['queues', 'My queues'], ['unassigned', 'Unassigned in my queues']];
     const valid = [...views, ...(isWorker(u) ? assignedViews : [])].map((v) => v[0]);
     const view = q.view && valid.includes(q.view) ? q.view : 'mine';
+    const priorityVisible = view !== 'mine' && view !== 'following' && canSeePriorityOverview(u);
+    if ((q.pri || q.sort === 'pri') && !priorityVisible) throw badRequest('Priority is not visible in this view.', 'PRIORITY_HIDDEN');
     let rows = await this.loader.visible(u);
     if (view === 'mine') rows = rows.filter((r) => r.t.requesterId === u.id);
     else if (view === 'following') rows = rows.filter((r) => r.t.requesterId !== u.id && !!relOf(r.ctx, u.id));
@@ -149,9 +159,9 @@ export class TicketQueryService {
     const page = Math.min(Math.max(Number(q.page) || 1, 1), pages);
     const cats = [...new Map(catRows.map((r) => [`${r.t.helpdesk}.${r.t.categoryKey}`, `${this.cfg.helpdeskLabel(r.t.helpdesk)} · ${r.ctx.category?.name ?? r.t.categoryKey}`])).entries()];
     return {
-      view, tab, sort, dir: d === 1 ? 'asc' : 'desc', page, pages, size, total: list.length,
+      view, tab, sort, dir: d === 1 ? 'asc' : 'desc', page, pages, size, total: list.length, priorityVisible,
       counts: { open: open.length, closed: closed.length },
-      rows: list.slice((page - 1) * size, page * size).map((r) => this.listItem(u, r)),
+      rows: list.slice((page - 1) * size, page * size).map((r) => this.listItem(u, r, view)),
       options: { views: view === 'assigned' || view === 'queues' || view === 'unassigned' ? assignedViews : views, categories: cats, statuses: [...new Set(open.map((r) => r.t.status))] },
       flagLabel: q.flag ? FLAG_LABELS[q.flag] ?? null : null,
     };
@@ -162,7 +172,7 @@ export class TicketQueryService {
     const s = q.trim().toLowerCase();
     if (s.length < 1) return [];
     const rows = (await this.loader.visible(u)).filter((r) => r.t.key.toLowerCase().includes(s) || r.t.title.toLowerCase().includes(s));
-    return rows.slice(0, 7).map((r) => this.listItem(u, r));
+    return rows.slice(0, 7).map((r) => this.listItem(u, r, 'search'));
   }
 
   // ---------- Following / CC'd ----------
@@ -175,7 +185,7 @@ export class TicketQueryService {
     if (rel && rel !== 'ALL') list = list.filter((r) => relationGroup(relOf(r.ctx, u.id)) === rel);
     if (q.src && q.src !== 'ALL') list = list.filter((r) => r.t.helpdesk === q.src);
     list = list.filter((r) => (q.grp === 'closed' ? r.closed : !r.closed)).sort((a, b) => b.t.updatedAt.getTime() - a.t.updatedAt.getTime());
-    return { counts, rows: list.map((r) => this.listItem(u, r)) };
+    return { counts, rows: list.map((r) => this.listItem(u, r, 'following')) };
   }
 
   // ---------- History ----------
@@ -197,7 +207,7 @@ export class TicketQueryService {
       sections: hds.map((h) => ({
         helpdesk: h,
         rows: rows.filter((r) => r.t.helpdesk === h).sort((a, b) => b.t.closedAt!.getTime() - a.t.closedAt!.getTime())
-          .map((r) => ({ ...this.listItem(u, r), resolutionMs: r.t.closedAt!.getTime() - (r.t.slaStart ?? r.t.createdAt).getTime(), closedState: this.closedState(r) })),
+          .map((r) => ({ ...this.listItem(u, r, 'history'), resolutionMs: r.t.closedAt!.getTime() - (r.t.slaStart ?? r.t.createdAt).getTime(), closedState: this.closedState(r) })),
       })),
     };
   }
@@ -273,6 +283,7 @@ export class TicketQueryService {
     const cur = t.status === 'Pending approval' ? ch.find((a) => a.status === 'Pending') : undefined;
     const readOnly = isReadOnly(u, r.ctx);
     const isReq = t.requesterId === u.id;
+    const priVisible = this.priorityVisible(u, r);
     const fol = relOf(r.ctx, u.id) ?? null;
     const slaFrom = (t.slaStart ?? t.createdAt).getTime();
     const pending = t.status === 'Pending approval';
@@ -287,7 +298,7 @@ export class TicketQueryService {
       files: files.map((f) => ({ id: f.id, name: f.fileName, sizeBytes: f.sizeBytes, downloadable: !!f.storagePath })),
       followers: r.ctx.followers.map((f) => ({ userId: f.userId, name: this.cfg.name(f.userId), relation: f.relation, addedById: f.addedById })),
       comments: comments.filter((c) => work || !c.internal).map((c) => ({ id: c.id, authorId: c.authorId, authorName: this.cfg.name(c.authorId), body: c.body, internal: c.internal, createdAt: c.createdAt })),
-      events: events.map((e) => ({ at: e.at, text: e.text, kind: e.kind })),
+      events: events.map((e) => ({ at: e.at, text: priVisible ? e.text : redactPriorityEvent(e.text), kind: e.kind })),
       related: relCtx.filter((x) => allowedHds(u).includes(x.t.helpdesk as never)).map((x) => ({ key: x.t.key, helpdesk: x.t.helpdesk, canView: this.canSee(u, x) })),
       approval: ch.length
         ? {
@@ -312,10 +323,10 @@ export class TicketQueryService {
       slaStarted: t.slaStarted, slaStart: t.slaStart,
       me: {
         role, roleTxt, canWork: work, isRequester: isReq, relation: fol, readOnly, canAddPeople: canAddPeople(u, r.ctx),
-        canInternal: work, approvalStage: stage, isHelpdeskAdmin: has(u, 'HD_ADMIN'),
+        canInternal: work, approvalStage: stage, isHelpdeskAdmin: has(u, 'HD_ADMIN'), canSeePriority: priVisible,
         transitions: (st.tr[t.status] || []).map((s) => ({ status: s, ui: uiOf(st, this.cfg.uiMap(t.helpdesk), s) })),
-        closing: st.closing, priorities: this.cfg.priorities(t.helpdesk),
-        canEscalate: work && !r.closed && !pending && (t.ladderBase ?? 0) + t.escalationLevel < ladder.length, pending, canCancel: isReq && !r.closed && stm(r.ctx),
+        closing: st.closing, priorities: priVisible ? this.cfg.priorities(t.helpdesk) : [],
+        canEscalate: work && !r.closed && !pending && (t.ladderBase ?? 0) + t.escalationLevel < ladder.length, pending, canCancel: canRequesterCancel(u, { ...r.ctx, closed: r.closed }),
         canConfirm: isReq && stm(r.ctx) && t.status === 'Resolved', reopen: isReq ? ro : { ok: false, short: ro.short, why: ro.why },
         canFollow: !fol && !isReq && t.assigneeId !== u.id, canComment: !readOnly && (!r.closed || (stm(r.ctx) && t.status === 'Resolved')),
         reopenDays: reopenDays(r.ctx), stm: stm(r.ctx), waiting: this.isWaiting(r),

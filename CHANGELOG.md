@@ -94,11 +94,12 @@ run` **12 passed** · Playwright **20 passed**. The acceptance tests live in
 
 - The raise drawer has **no priority control** for any of the five helpdesks. A priority sent by a
   client is ignored; the category default applies (Admin Desk urgency mapping and the AI voice
-  assist may still raise it). Priority stays visible to workers in tables, filters, detail and
+  assist may still raise it). Priority is operational-only in tables, filters, detail and
   analytics. **Fact**
 - The AI answer to "how long does a … ticket take" states the times **without naming a priority**.
-  `PRIORITY_VISIBLE_TO_REQUESTER` controls whether plain requesters see priority at all (default
-  **true**). **Fact** (**TC**)
+  `PRIORITY_VISIBLE_TO_REQUESTER` is fixed **false**; the server redacts priority from requesters,
+  My tickets, Following, History and search, and hides priority filters, sorting and timeline
+  values. **Fact**
 - Copy: L&D FAQ #7, the Admin Desk urgency hint, the Core-fields chips and the raise preview no
   longer prompt for a priority; requester-facing FAQ answers were reworded to describe automatic
   prioritisation instead of naming a level. **Fact**
@@ -202,8 +203,8 @@ All 26 backend v0.3 tests (`backend/test/v03.e2e-spec.ts`) pass; the frontend re
 | `resolve` | range | Avg resolution | Mean SLA start → resolution (resolved, raised in range) |
 
 Charts: `byHd`, `byPri`, `topCats` (5 + Other), `series` (daily raised), `ageing` (open by age);
-`byHd` and `topCats` sum to `raised`. `priorityVisible` hides `byPri` from plain requesters when
-`PRIORITY_VISIBLE_TO_REQUESTER=false`.
+`byHd` and `topCats` sum to `raised`. `priorityVisible` hides `byPri` from requesters and auditors;
+the operational-overview policy also hides it from non-working scopes.
 
 ### Assignee performance (`GET /admin/performance` → `rows[].counts`; columns `COLS`)
 
@@ -288,8 +289,8 @@ escHandovers`, `overdueRows = overdueCard`. There is no compliance column.
 - **Cover routing never changes a queue-routed ticket.** **TC**.
 - **60-second coalescing** of same-cell SLA edits applies only when no ticket was raised under the
   newest version. **TC**.
-- `PRIORITY_VISIBLE_TO_REQUESTER` defaults to **true**; set `false` to hide priority from plain
-  requesters in tables, filters, detail and the analytics "By priority" chart. **TC**.
+- Priority visibility is decided: `PRIORITY_VISIBLE_TO_REQUESTER` is fixed **false**; requesters
+  never see priority, auditors see it only in audit records. **Fact**.
 - Redirecting SLA/escalation notifications for an out-of-office owner is **off** by default. **TC**.
 - Notification event names, short copy, channel sets, recipient rules and reminder thresholds were
   derived from the repository because NOTIFICATION_MATRIX / NOTIFICATION_CATALOGUE were not

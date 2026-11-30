@@ -286,11 +286,13 @@ describe('v0.3 change request (e2e)', () => {
     const HW = { cat: 'HW', sub: 'Laptop or desktop issue', title: 'Fan', desc: 'Loud', deviceType: 'Laptop', assetTag: 'NPX-LT-1234', impact: 'Only me', location: 'Mumbai HQ' };
     it('a requester-sent priority is ignored; the category default applies', async () => {
       const r = await raise('u1', 'IT', { ...HW, pri: 'Critical' }).expect(201);
-      expect((await detail('u1', r.body.key)).priority).toBe('Medium');
+      expect((await detail('u1', r.body.key)).priority).toBeNull();
+      expect((await detail('u20', r.body.key)).priority).toBe('Medium');
     });
     it('AI voice may raise priority for urgent speech', async () => {
       const r = await raise('u1', 'IT', { ...HW, pri: 'High' }, { aiTranscript: 'urgent my laptop fan is failing' }).expect(201);
-      expect((await detail('u1', r.body.key)).priority).toBe('High');
+      expect((await detail('u1', r.body.key)).priority).toBeNull();
+      expect((await detail('u20', r.body.key)).priority).toBe('High');
     });
     it('the SLA answer does not name a priority for requesters', async () => {
       const r = await http().post('/api/ai/ask').set(as('u1')).send({ q: 'how long does a payroll ticket take', full: true }).expect(200);

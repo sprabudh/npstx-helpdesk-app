@@ -319,7 +319,7 @@ ANALYTICS  [My tickets|My work and queues|Helpdesk-wide] [All|HR|L&D|IT|Admin] [
 | Reassign | Workers, open tickets | Target must be an agent or queue of the helpdesk and differ from the current assignee | Fact |
 | Escalate | Workers, open, below the top level | Reason required ("Give a reason so the next level has context.") | Fact |
 | Resolve / Close | Workers, open | Message required; non-L&D-style helpdesks also pick Resolved / Rejected / Cancelled / Duplicate | Fact |
-| Cancel request | Requester, open, L&D-style helpdesks | — | Fact |
+| Cancel request | Requester, open, L&D-style helpdesks or HR | Optional reason for L&D-style; required reason for HR, including confidential categories | Fact |
 | Confirm resolution | Requester, status Resolved, L&D-style | Moves to Closed | Fact |
 | Reopen ticket | Requester, closed, within window, category allows | 409 on a second reopen of the same closure | Fact |
 | Follow / Unfollow | Viewers who are not requester or assignee | Unfollowing a confidential ticket removes access | Fact |
@@ -366,7 +366,7 @@ Denied states: 404 "Ticket not found"; 403 "You do not have access to this ticke
 | L&D form | Request type (Course request / Portal problem), category, sub, learning source and item, session date (Sessions), justification (course) or problem and device (portal), approval chain note or routing note | Fact |
 | Salesforce form | Note "Submitting creates a Case in Salesforce", Type, Reason, Account, Opportunity ID (006…, 15 or 18 chars), Record link (required for data changes), Business need (enhancements), routing note | Fact |
 | IT and Admin Desk form | Schema driven: fields with show / required conditions, defaults (approver = my manager), patterns, `notPast` and `gteField` checks, approval note | Fact |
-| Priority | **v0.3:** there is no priority control for any helpdesk. A priority sent by the client is ignored and the category default applies (Admin Desk urgency mapping and the AI voice assist may still raise it). Priority stays visible to workers | Fact |
+| Priority | **v0.3:** there is no priority control for any helpdesk. A priority sent by the client is ignored and the category default applies (Admin Desk urgency mapping and the AI voice assist may still raise it). Priority is operational-only: requesters never see it | Fact |
 | Redirect | Keyword check on title and description; "Switch to X" keeps title and description; "Keep Y" hides it | Fact |
 | AI assist | Mic → listening (timer) → transcribing → analysing → filled. Errors: denied, no speech, unclear, network, blocked (Salesforce for others). Undo per field, Clear all, Re-analyse after editing the transcript | Fact |
 | Live speech | When the browser has the Web Speech API, "Your microphone (live)" appears in the sample list | Proposal |
@@ -418,7 +418,7 @@ FAQ editing: the mock shows "Manage FAQs" as a toast. v1.0 adds an **Edit** butt
 | Reassign KEY | New assignee*, Handover note (internal) | — | Fact |
 | Add follower or CC | Person*, Add as Follower / CC; confidential and Salesforce notes | Select a colleague. | Fact |
 | Unfollow KEY? | Confirmation; confidential warning | — | Fact |
-| Cancel KEY? | Reason (optional) | — | Fact |
+| Cancel KEY? | Reason (optional for L&D / IT / Admin Desk, required for HR) | "Give a reason for cancelling this HR request." for HR | Fact |
 | Add / Edit category | Name*, Sub-categories* (one per line), Default priority, Lead or Owner / queue, Request type (L&D), Confidential, Reopen 30 days | Name the category. · Add at least one sub-category. | Fact |
 | Add / Edit field | Label*, Type, Placeholder, Options* (Dropdown), Required | Add a label. · Add at least one option. | Fact |
 | Assign / Edit roles | Employee* (new), role checkboxes, HR categories (HR agent), notes | Select an employee. | Fact |
@@ -789,18 +789,21 @@ flowchart TD
 
 Only the requester can reopen. A second reopen of the same closure returns 409. Windows are **TC: helpdesk owners**.
 
-### 5.7 Cancel and confirm (L&D, IT, Admin Desk)
+### 5.7 Cancel and confirm (L&D, IT, Admin Desk, HR)
 
 ```mermaid
 stateDiagram-v2
   [*] --> Open
-  Open --> Cancelled: Requester · Cancel request (optional reason)
+  Open --> Cancelled: Requester · Cancel request (optional reason for L&D / IT / Admin Desk)
   Open --> Resolved: Agent · Resolve with note
   Resolved --> Closed: Requester · Confirm resolution
   Resolved --> Closed: Auto-close after quiet period (TC)
   Resolved --> Reopened: Requester · Reopen within window
   Reopened --> Open
+  Open --> Closed: HR requester · Cancel request with required reason · Closed · Cancelled
 ```
+
+HR keeps its direct Close lifecycle (§5.6). Any open HR request, including confidential categories, can be cancelled by its requester; the reason is required, work and SLA stop, and the ticket appears in History as **Closed · Cancelled**. Cancelled HR tickets cannot be reopened.
 
 ### 5.8 Follow, CC and tag
 
@@ -1131,7 +1134,7 @@ See the diagrams and mapping tables in 5.3. Transitions a worker may pick:
 
 Salesforce uses entitlement milestones in Salesforce; the shared table is only a fallback for display. Rules: Pause the clock while waiting for the employee (on); Count business hours only (on); Email the category lead on response breach (on).
 
-**v0.3:** priority is **not chosen in the raise form**; a priority sent by the client is ignored and the category default applies (the Admin Desk urgency mapping and the AI voice assist may still raise it). `PRIORITY_VISIBLE_TO_REQUESTER` (default **true**) controls whether plain requesters see priority in tables, filters, detail and the By-priority chart. The values above are the **v1** targets; an admin edit appends a new SLA version (§5.5) and each ticket uses the version bound when it was raised. **Fact** (**TC**: the default values)
+**v0.3:** priority is **not chosen in the raise form**; a priority sent by the client is ignored and the category default applies (the Admin Desk urgency mapping and the AI voice assist may still raise it). Priority is operational-only and `PRIORITY_VISIBLE_TO_REQUESTER` is fixed **false**: the server redacts it from requesters, My tickets, Following, History and search, rejects `pri` filters and `sort=pri` in hidden views, and never sends priority-change notifications to requesters. The current assignee, queue members, category lead/owner, the approver whose step is pending and HD admins see it on tickets they operate; auditors see it only in audit records. The By-priority chart follows the same operational-overview rule. The values above are the **v1** targets; an admin edit appends a new SLA version (§5.5) and each ticket uses the version bound when it was raised. **Fact** (**TC**: the default values)
 
 ### 6.5 Escalation ladders
 
@@ -1754,7 +1757,7 @@ Base path `/api`. JSON unless stated. Every route needs `Authorization: Bearer <
 | POST | `/tickets/:key/escalate` | `{reason}` | canWork |
 | POST | `/tickets/:key/close` | `{to, response?, message}` | canWork |
 | POST | `/tickets/:key/reopen` | `{note}` | Requester |
-| POST | `/tickets/:key/cancel` | `{note?}` | Requester (L&D-style) |
+| POST | `/tickets/:key/cancel` | `{note?}` | Requester (L&D-style or HR; HR requires `note`) |
 | POST | `/tickets/:key/confirm` | Confirm resolution | Requester |
 | POST | `/tickets/:key/follow` | Follow | canView |
 | POST | `/tickets/:key/followers` | `{userId, relation: FOLLOWER|CC}` | canAddPeople |
@@ -2095,7 +2098,7 @@ Format: **As a** role, **I want** …, **so that** …; acceptance criteria are 
 | Queue | Shared assignee (for example IT Service Desk queue) |
 | Employee status | One of Open, In Progress, Pending Input, Resolved, Rejected, Cancelled |
 | L&D-style lifecycle | Resolve → requester confirms → Closed, with Cancel and Reopen (L&D, IT, Admin Desk) |
-| Closing response | Resolved, Rejected, Cancelled or Duplicate when HR or Salesforce close a ticket |
+| Closing response | Resolved, Rejected, Cancelled or Duplicate when HR or Salesforce close a ticket; requester cancellation of an open HR ticket records Closed · Cancelled |
 | SLA | First-response and resolution targets per priority |
 | Escalation ladder | Levels L1–L3 triggered at a share of resolution time |
 | Approval chain | Ordered approval steps (manager, L&D, IT head, Admin head) |
@@ -2152,7 +2155,7 @@ Format: **As a** role, **I want** …, **so that** …; acceptance criteria are 
 | 14 | History section headers wrap on narrow screens | The mock overflowed by ~50 px at 400 px on History; fixed so the 400 px rule holds |
 | 15 | Fonts load from Google Fonts like the mock; where they are blocked (as in the test sandbox) system fonts are used | Same files as the mock |
 | 16 | The "Following / CC'd" sub-nav tab is removed | v0.3 removes the redundant entry point; the Dashboard button and the `/following` route remain |
-| 17 | The raise form has no priority control | v0.3: priority is assigned internally (category default, Admin urgency mapping or AI voice) and stays visible to workers |
+| 17 | The raise form has no priority control | v0.3: priority is assigned internally (category default, Admin urgency mapping or AI voice) and stays internal; requesters never see it |
 | 18 | SLA targets are versioned; an admin edit appends a version instead of overwriting | v0.3: tickets keep the targets in force when they were raised |
 | 19 | Manager approval is a per-category toggle; the SLA clock starts at the last approval | v0.3 |
 | 20 | The dashboard has 14 cards (no "Total", no SLA-compliance) and every number comes from one `metrics()` definition | v0.3 |
@@ -2187,7 +2190,7 @@ Not verified in this environment (honest status):
 | 15 | Approval chains (for example finance step for purchases above a limit) | Admin head, finance | Mock chains (5.4) |
 | 16 | Attendance cut-off hour for "absent today" (default 11:00 IST, `ATTENDANCE_CUTOFF_HOUR_IST`) | HR ops | 11:00 IST |
 | 17 | Absence cover: what happens when nobody is available (default: keep the lead, alert HD admins, list as Unattended) and whether queues may be covered | Helpdesk owners | Never widen queues; Unattended fallback |
-| 18 | `PRIORITY_VISIBLE_TO_REQUESTER` — may plain requesters see priority in tables, filters, detail and the By-priority chart? | Helpdesk owners | true |
+| 18 | Priority visibility — decided: operational-only; requesters never see it, auditors see it only in audit records | Helpdesk owners | false |
 | 19 | SLA-version coalescing window for same-cell edits (default 60 s, only before any ticket is raised on the new version) | HR ops | 60 s |
 
 ---

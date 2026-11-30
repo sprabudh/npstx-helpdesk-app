@@ -1,6 +1,6 @@
 import { principal, ticket } from '../test-support/fixtures';
 import {
-  adminHds, allowedHds, approvalStage, canAddPeople, canApproveStep, canEditFaq, canView, canWork, hdAllowed, isReadOnly, isWorker, reopenInfo, viewsFor, whyVisible, workHds,
+  adminHds, allowedHds, approvalStage, canAddPeople, canApproveStep, canEditFaq, canRequesterCancel, canSeePriority, canView, canWork, hdAllowed, isReadOnly, isWorker, reopenInfo, viewsFor, whyVisible, workHds,
 } from './policy';
 import type { TicketCtx } from './types';
 
@@ -152,7 +152,41 @@ describe('approvals', () => {
   });
 });
 
+describe('priority visibility', () => {
+  const course = ticket({
+    key: 'LND-000903', helpdesk: 'LND', categoryKey: 'COURSE', status: 'Pending approval', requesterId: 'u1', assigneeId: 'u8', requesterManagerId: 'u6',
+    approvals: [
+      { step: 'mgr', seq: 1, status: 'Pending', approverId: 'u6', decidedById: null, decidedAt: null },
+      { step: 'lnd', seq: 2, status: 'Pending', approverId: null, decidedById: null, decidedAt: null },
+    ],
+  });
+  it('a requester never sees priority, even with an operational role', () => {
+    const own = { ...IT_HW, requesterId: 'u1' };
+    expect(canSeePriority(principal('u1'), own)).toBe(false);
+    expect(canSeePriority(principal('u4'), { ...own, requesterId: 'u4' })).toBe(false);
+    expect(canSeePriority(principal('u1'), own, 'mine')).toBe(false);
+  });
+  it('operational viewers see it while auditors and closed approvers do not', () => {
+    expect(canSeePriority(principal('u21'), IT_HW)).toBe(true);
+    expect(canSeePriority(principal('u22'), IT_HW)).toBe(true);
+    expect(canSeePriority(principal('u20'), IT_HW)).toBe(true);
+    expect(canSeePriority(principal('u26'), IT_HW)).toBe(false);
+    expect(canSeePriority(principal('u6'), course)).toBe(true);
+    const decided = { ...course, status: 'In Progress', approvals: [{ ...course.approvals[0], status: 'Approved' }, course.approvals[1]] };
+    expect(canSeePriority(principal('u6'), decided)).toBe(false);
+    expect(canSeePriority(principal('u21'), IT_HW, 'following')).toBe(false);
+  });
+});
+
 describe('people, reopen, views and FAQ editing', () => {
+  it('requesters can cancel open L&D-style and HR tickets', () => {
+    expect(canRequesterCancel(principal('u12'), { ...HR_PAY, closed: false })).toBe(true);
+    expect(canRequesterCancel(principal('u12'), { ...HR_GRV, closed: false })).toBe(true);
+    expect(canRequesterCancel(principal('u3'), { ...HR_PAY, closed: false })).toBe(false);
+    expect(canRequesterCancel(principal('u12'), { ...HR_PAY, closed: true })).toBe(false);
+    expect(canRequesterCancel(principal('u12'), { ...IT_HW, closed: false })).toBe(true);
+    expect(canRequesterCancel(principal('u2'), { ...SF, closed: false })).toBe(false);
+  });
   it('confidential tickets: only requester or assignee add people', () => {
     expect(canAddPeople(principal('u12'), HR_GRV)).toBe(true);
     expect(canAddPeople(principal('u13'), HR_GRV)).toBe(true);

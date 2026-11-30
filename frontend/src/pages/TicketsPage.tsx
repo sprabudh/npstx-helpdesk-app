@@ -28,6 +28,9 @@ export default function TicketsPage({ mode }: { mode: 'mine' | 'assigned' }) {
   const views = asg ? ASSIGNED_VIEWS : me?.views ?? [['mine', 'Raised by me']];
   const hdTabs = ['ALL', ...(asg ? (me?.workHelpdesks ?? []) : (me?.helpdesks ?? []))];
   const upd = (p: Partial<TicketFilters>) => set((s) => ({ [key]: { ...s[key], page: 1, ...p } }) as never);
+  const switchView = (view: string) => upd(view === 'mine' || view === 'following'
+    ? { view, pri: '', sort: f.sort.k === 'pri' ? { k: 'updated', d: -1 } : f.sort }
+    : { view });
   useEffect(() => {
     if (!me) return;
     if (!views.some((v) => v[0] === f.view)) upd({ view: views[0][0] });
@@ -54,7 +57,7 @@ export default function TicketsPage({ mode }: { mode: 'mine' | 'assigned' }) {
       </div>
       {views.length > 1 && (
         <div className="seg" aria-label="Scope" style={{ marginLeft: 'auto' }}>
-          {views.map(([k, l]) => <button key={k} className={f.view === k ? 'on' : ''} onClick={() => upd({ view: k })}>{l}</button>)}
+          {views.map(([k, l]) => <button key={k} className={f.view === k ? 'on' : ''} onClick={() => switchView(k)}>{l}</button>)}
         </div>
       )}
     </div>
@@ -81,7 +84,7 @@ export default function TicketsPage({ mode }: { mode: 'mine' | 'assigned' }) {
           <label>Category <select className="in" id={`f-${pid}-cat`} value={f.cat} onChange={(e) => upd({ cat: e.target.value })}><option value="">All categories</option>{d.options.categories.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           {f.tab === 'open' ? (
             <>
-              <label>Priority <select className="in" id={`f-${pid}-pri`} value={f.pri} onChange={(e) => upd({ pri: e.target.value })}><option value="">All</option>{['Critical', 'High', 'Medium', 'Low'].map((p) => <option key={p}>{p}</option>)}</select></label>
+              {d.priorityVisible && <label>Priority <select className="in" id={`f-${pid}-pri`} value={f.pri} onChange={(e) => upd({ pri: e.target.value })}><option value="">All</option>{['Critical', 'High', 'Medium', 'Low'].map((p) => <option key={p}>{p}</option>)}</select></label>}
               <label>Status <select className="in" id={`f-${pid}-st`} value={f.status} onChange={(e) => upd({ status: e.target.value })}>
                 <option value="">All</option>
                 <optgroup label="Status (what employees see)">{['Open', 'In Progress', 'Pending Input'].map((x) => <option key={x} value={`ui:${x}`}>{x}</option>)}</optgroup>
@@ -101,7 +104,7 @@ export default function TicketsPage({ mode }: { mode: 'mine' | 'assigned' }) {
               <table className="t">
                 {f.tab === 'open' ? (
                   <>
-                    <thead><tr><Th k="key" l="Ticket ID" f={f} onSort={onSort} /><th>Domain type</th><th>Title</th><th>Category</th><Th k="pri" l="Priority" f={f} onSort={onSort} /><th>Status</th><th>Assigned to</th><Th k="created" l="Created" f={f} onSort={onSort} /><Th k="updated" l="Last updated" f={f} onSort={onSort} /><Th k="sla" l="SLA due" f={f} onSort={onSort} /></tr></thead>
+                    <thead><tr><Th k="key" l="Ticket ID" f={f} onSort={onSort} /><th>Domain type</th><th>Title</th><th>Category</th>{d.priorityVisible && <Th k="pri" l="Priority" f={f} onSort={onSort} />}<th>Status</th><th>Assigned to</th><Th k="created" l="Created" f={f} onSort={onSort} /><Th k="updated" l="Last updated" f={f} onSort={onSort} /><Th k="sla" l="SLA due" f={f} onSort={onSort} /></tr></thead>
                     <tbody>
                       {d.rows.map((t) => (
                         <tr key={t.key} className={hl === t.key ? 'hl' : ''} {...rowKeys(t)}>
@@ -109,7 +112,7 @@ export default function TicketsPage({ mode }: { mode: 'mine' | 'assigned' }) {
                           <td><HdBadge hd={t.helpdesk} /></td>
                           <td className="title">{t.title} {t.confidential && <Lock />}{t.escalationLevel > 0 && <> <EscBadge lvl={t.escalationLevel} /></>}{t.requester.id !== me.id && <div className="sub">Raised by {t.requester.name}</div>}</td>
                           <td><div>{t.categoryName}</div><div className="sub">{t.subCategory}</div></td>
-                          <td><PriFlag p={t.priority} /></td>
+                          {d.priorityVisible && <td><PriFlag p={t.priority} /></td>}
                           <td><Pill t={t} /><div className="sub">{t.uiStatus}</div></td>
                           <td className="nowrap"><Who p={t.assignee} /></td>
                           <td className="nowrap">{fd(t.createdAt)}</td>

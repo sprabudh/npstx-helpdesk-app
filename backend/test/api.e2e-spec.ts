@@ -62,6 +62,36 @@ describe('Helpdesk API (e2e)', () => {
     await http().get('/api/tickets/IT-000057').set(as('u21')).expect(200);
   });
 
+  it('priority stays internal and is masked from requester-facing API surfaces', async () => {
+    await reseed();
+    const payload = JSON.stringify({ helpdesk: 'IT', fields: { cat: 'HW', sub: 'Laptop or desktop issue', title: 'Priority privacy', desc: 'Check masking', deviceType: 'Laptop', assetTag: 'NPX-LT-9911', impact: 'Only me', location: 'Mumbai HQ', pri: 'Critical' } });
+    const created = await http().post('/api/tickets').set(as('u1')).field('payload', payload).expect(201);
+    const key = created.body.key as string;
+    const own = await http().get(`/api/tickets/${key}`).set(as('u1')).expect(200);
+    expect(own.body.priority).toBeNull();
+    expect(own.body.me).toMatchObject({ isRequester: true, canSeePriority: false, priorities: [] });
+    expect(JSON.stringify(own.body.events)).not.toMatch(/Priority:/);
+    const admin = await http().get(`/api/tickets/${key}`).set(as('u20')).expect(200);
+    expect(admin.body.priority).toBe('Medium');
+    expect(admin.body.me.canSeePriority).toBe(true);
+    const mine = await http().get('/api/tickets?view=mine').set(as('u1')).expect(200);
+    expect(mine.body.priorityVisible).toBe(false);
+    expect(mine.body.rows.find((x: { key: string }) => x.key === key)).toMatchObject({ priority: null });
+    await http().get('/api/tickets?view=mine&pri=High').set(as('u1')).expect(400);
+    await http().get('/api/tickets?view=mine&sort=pri').set(as('u1')).expect(400);
+    await http().patch(`/api/tickets/${key}/priority`).set(as('u1')).send({ priority: 'High' }).expect(403);
+  });
+
+  it('auditors read priority in audit records, never in ticket detail', async () => {
+    await reseed();
+    await http().patch('/api/tickets/IT-000041/priority').set(as('u20')).send({ priority: 'High' }).expect(200);
+    const audit = await http().get('/api/admin/audit').set(as('u26')).expect(200);
+    expect(audit.body.some((x: { action: string; target: string }) => x.action === 'ticket.priority' && x.target === 'IT-000041')).toBe(true);
+    const detail = await http().get('/api/tickets/IT-000041').set(as('u26')).expect(200);
+    expect(detail.body.priority).toBeNull();
+    expect(detail.body.me.canSeePriority).toBe(false);
+  });
+
   describe('Salesforce is refused outside Sales, Presales and Solutions (403 + audit)', () => {
     it.each([
       ['GET', '/api/tickets/SF-00330'],
@@ -210,6 +240,23 @@ describe('Helpdesk API (e2e)', () => {
     d = await http().get('/api/tickets/IT-000041').set(as('u21')).expect(200);
     expect(d.body.paused).toBe(false);
     expect(d.body.status).toBe('In Progress');
+  });
+
+  it('HR requesters can cancel open tickets with a reason; other helpdesks keep their cancel flow', async () => {
+    const t12 = (await http().post('/api/auth/demo-login').send({ userId: 'u12' }).expect(200)).body.accessToken;
+    const missing = await http().post('/api/tickets/HR-000126/cancel').set({ Authorization: `Bearer ${t12}` }).send({}).expect(400);
+    expect(missing.body.code).toBe('CANCEL_REASON_REQUIRED');
+    const other = await http().post('/api/tickets/HR-000126/cancel').set(as('u3')).send({ note: 'No longer needed' }).expect(403);
+    expect(other.body.code).toBe('CANNOT_CANCEL');
+    await http().post('/api/tickets/HR-000126/cancel').set({ Authorization: `Bearer ${t12}` }).send({ note: 'Resolved through payroll directly' }).expect(200);
+    const hr = await http().get('/api/tickets/HR-000126').set({ Authorization: `Bearer ${t12}` }).expect(200);
+    expect(hr.body.status).toBe('Closed');
+    expect(hr.body.closeResponse).toBe('Cancelled');
+    expect(hr.body.closed).toBe(true);
+    expect(hr.body.me.canCancel).toBe(false);
+    await http().post('/api/tickets/LND-000049/cancel').set({ Authorization: `Bearer ${t12}` }).send({}).expect(200);
+    const lnd = await http().get('/api/tickets/LND-000049').set({ Authorization: `Bearer ${t12}` }).expect(200);
+    expect(lnd.body.status).toBe('Cancelled');
   });
 
   it('invalid transitions and approvals by the wrong person are refused', async () => {

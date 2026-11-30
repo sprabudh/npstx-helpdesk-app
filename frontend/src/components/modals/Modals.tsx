@@ -139,10 +139,15 @@ function TicketModal({ m, t, onClose }: { m: Extract<Modal, { key: string }>; t:
     );
   }
   // cancel
+  const isHr = t.helpdesk === 'HR';
   return (
-    <Dialog title={`Cancel ${t.key}?`} onClose={onClose} footer={<><Cancel onClose={onClose} label="Keep request" /><button className="btn danger" disabled={sub.pending} onClick={() => sub.go(() => api(`${base}/cancel`, { body: { note: v.note || undefined } }))}>Cancel request</button></>}>
+    <Dialog title={`Cancel ${t.key}?`} onClose={onClose} footer={<><Cancel onClose={onClose} label="Keep request" /><button className="btn danger" disabled={sub.pending} onClick={() => {
+      const note = v.note.trim();
+      if (isHr && !note) return setErr({ note: 'Give a reason for cancelling this HR request.' });
+      sub.go(() => api(`${base}/cancel`, { body: { note: note || undefined } }));
+    }}>Cancel request</button></>}>
       <p style={{ margin: 0 }}>The request moves to History as <b>Cancelled</b> and {HDL[t.helpdesk]} stops work on it.</p>
-      <MF id="note" label="Reason (optional)"><TA id="note" value={v.note} onChange={s('note')} ph="e.g. No longer needed" /></MF>
+      <MF id="note" label={isHr ? 'Reason' : 'Reason (optional)'} req={isHr} err={err.note}><TA id="note" value={v.note} onChange={s('note')} ph="e.g. No longer needed" /></MF>
     </Dialog>
   );
 }

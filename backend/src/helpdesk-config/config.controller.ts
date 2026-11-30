@@ -2,7 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { env } from '../common/env';
 import { CurrentUser } from '../common/decorators';
-import { allowedHds, isHeadish, isWorker, PRIORITY_VISIBLE_TO_REQUESTER } from '../domain/policy';
+import { allowedHds, canSeePriorityOverview } from '../domain/policy';
 import type { Principal } from '../domain/types';
 import { FILE_RULES } from '../tickets/ticket-create.service';
 import { HelpdeskConfigService } from './config.service';
@@ -40,7 +40,7 @@ export class ConfigController {
       fileRules: { maxFiles: FILE_RULES.maxFiles, maxBytes: FILE_RULES.maxBytes, pattern: FILE_RULES.allowed.source },
       managers: this.cfg.peopleList().filter((p) => !p.isQueue && p.roles.includes('MANAGER')).map((p) => ({ id: p.id, name: p.name })),
       displayTimeZone: env.displayTimeZone, demoMode: env.demoMode, ai: this.ai.status(),
-      priorityVisible: PRIORITY_VISIBLE_TO_REQUESTER || isWorker(u) || isHeadish(u),
+      priorityVisible: canSeePriorityOverview(u),
     };
   }
 }
