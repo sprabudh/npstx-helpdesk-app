@@ -113,7 +113,8 @@ export class TicketQueryService {
   async list(u: Principal, q: ListQuery) {
     const views = viewsFor(u);
     const assignedViews: [string, string][] = [['assigned', 'Assigned to me'], ['queues', 'My queues'], ['unassigned', 'Unassigned in my queues']];
-    const valid = [...views, ...(isWorker(u) ? assignedViews : [])].map((v) => v[0]);
+    const legacyViews: [string, string][] = [['following', "Following / CC'd"]];
+    const valid = [...views, ...(isWorker(u) ? assignedViews : []), ...legacyViews].map((v) => v[0]);
     const view = q.view && valid.includes(q.view) ? q.view : 'mine';
     const priorityVisible = view !== 'mine' && view !== 'following' && canSeePriorityOverview(u);
     if ((q.pri || q.sort === 'pri') && !priorityVisible) throw badRequest('Priority is not visible in this view.', 'PRIORITY_HIDDEN');
